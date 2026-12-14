@@ -1,0 +1,78 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Gaya Klinis Terang (Opsi A) */
+:root {
+  --radius: 0.625rem;
+  --background: #f4f6fa;
+  --foreground: #14202e;
+  --card: #ffffff;
+  --card-foreground: #14202e;
+  --popover: #ffffff;
+  --popover-foreground: #14202e;
+  --primary: #1d5fd1;
+  --primary-foreground: #ffffff;
+  --secondary: #e6eefc;
+  --secondary-foreground: #1d4fa8;
+  --muted: #eef1f5;
+  --muted-foreground: #556274;
+  --accent: #e6eefc;
+  --accent-foreground: #1d4fa8;
+  --destructive: #b3261e;
+  --border: #dce2ea;
+  --input: #c9d1dc;
+  --ring: #1d5fd1;
+
+  /* Warna status */
+  --status-merah: #b3261e;
+  --status-merah-fg: #ffffff;
+  --status-kuning: #f2c94c;
+  --status-kuning-fg: #3a2a00;
+  --status-hijau: #2e7d4f;
+  --status-hijau-fg: #ffffff;
+  --status-abu: #c9ced6;
+  --status-abu-fg: #2b3036;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-merah: var(--status-merah);
+  --color-merah-fg: var(--status-merah-fg);
+  --color-kuning: var(--status-kuning);
+  --color-kuning-fg: var(--status-kuning-fg);
+  --color-hijau: var(--status-hijau);
+  --color-hijau-fg: var(--status-hijau-fg);
+  --color-abu: var(--status-abu);
+  --color-abu-fg: var(--status-abu-fg);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}

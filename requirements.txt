@@ -1,0 +1,5 @@
+# Dependensi fungsi Python (FastAPI) di Vercel
+fastapi==0.168.0
+pydantic==2.14.4
+httpx==0.29.0
+rdkit==2026.9.3

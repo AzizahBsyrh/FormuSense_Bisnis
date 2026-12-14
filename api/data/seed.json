@@ -1,0 +1,1601 @@
+{
+ "versi_data": "0.1.0-draf",
+ "gugus_reaktif": [
+  {
+   "kode": "amina_primer",
+   "nama": "Amina primer alifatik",
+   "smarts": "[NX3;H2;!$(N-C=[O,S,N]);!$(N-a);!$(N-N);!$(N-S)][CX4]",
+   "deskripsi": "Nitrogen dengan dua hidrogen yang terikat pada karbon jenuh; nukleofil kuat."
+  },
+  {
+   "kode": "amina_sekunder",
+   "nama": "Amina sekunder alifatik",
+   "smarts": "[NX3;H1;!$(N-C=[O,S,N]);!$(N-a);!$(N-N);!$(N-S)]([CX4])[CX4]",
+   "deskripsi": "Nitrogen dengan satu hidrogen di antara dua karbon jenuh."
+  },
+  {
+   "kode": "amina_aromatik",
+   "nama": "Amina primer aromatik",
+   "smarts": "[NX3;H2;!$(N-S)]-c",
+   "deskripsi": "Gugus -NH2 pada cincin aromatik; nukleofil lebih lemah dari amina alifatik."
+  },
+  {
+   "kode": "hidrazida",
+   "nama": "Hidrazida",
+   "smarts": "[NX3;H2][NX3;H1]C(=O)",
+   "deskripsi": "Gugus -C(=O)NHNH2, sangat reaktif terhadap gugus karbonil gula pereduksi."
+  },
+  {
+   "kode": "amina_tersier",
+   "nama": "Amina tersier alifatik",
+   "smarts": "[NX3;H0;!$(N-C=[O,S,N]);!$(N-a);!$(N-S)]([CX4])([CX4])[CX4]",
+   "deskripsi": "Nitrogen basa tanpa hidrogen; dapat membentuk pasangan ion atau N-oksida."
+  },
+  {
+   "kode": "guanidin",
+   "nama": "Guanidin atau biguanid",
+   "smarts": "[NX3]C(=[NX2])[NX3]",
+   "deskripsi": "Gugus sangat basa yang bermuatan positif pada pH fisiologis."
+  },
+  {
+   "kode": "asam_karboksilat",
+   "nama": "Asam karboksilat",
+   "smarts": "[CX3](=O)[OX2H1]",
+   "deskripsi": "Gugus asam yang dapat bereaksi dengan eksipien basa."
+  },
+  {
+   "kode": "ester",
+   "nama": "Ester atau lakton",
+   "smarts": "[#6][CX3](=O)[OX2][#6]",
+   "deskripsi": "Ikatan ester yang dapat terhidrolisis, dipercepat oleh basa dan air."
+  },
+  {
+   "kode": "tiol",
+   "nama": "Tiol",
+   "smarts": "[SX2;H1]",
+   "deskripsi": "Gugus -SH yang mudah teroksidasi menjadi disulfida."
+  },
+  {
+   "kode": "enediol",
+   "nama": "Enediol",
+   "smarts": "[OX2H1]C=C[OX2H1]",
+   "deskripsi": "Gugus enol ganda yang mudah teroksidasi (misalnya pada asam askorbat)."
+  },
+  {
+   "kode": "fenol",
+   "nama": "Fenol",
+   "smarts": "[OX2H1]c",
+   "deskripsi": "Gugus -OH aromatik yang dapat teroksidasi."
+  },
+  {
+   "kode": "sulfoksida",
+   "nama": "Sulfoksida",
+   "smarts": "[#6][SX3](=O)[#6]",
+   "deskripsi": "Gugus sulfoksida; pada benzimidazol (misalnya omeprazol) tidak stabil dalam suasana asam."
+  },
+  {
+   "kode": "beta_laktam",
+   "nama": "Cincin beta-laktam",
+   "smarts": "O=C1[#6][#6]N1",
+   "deskripsi": "Cincin empat anggota yang mudah terbuka oleh air, asam, atau basa."
+  }
+ ],
+ "bahan": [
+  {
+   "kode": "parasetamol",
+   "nama": "Parasetamol",
+   "jenis": "zat_aktif",
+   "kategori": "Analgesik",
+   "smiles": "CC(=O)Nc1ccc(O)cc1",
+   "sinonim": [
+    "Paracetamol",
+    "Acetaminophen",
+    "Asetaminofen"
+   ]
+  },
+  {
+   "kode": "ibuprofen",
+   "nama": "Ibuprofen",
+   "jenis": "zat_aktif",
+   "kategori": "AINS",
+   "smiles": "CC(C)Cc1ccc(cc1)C(C)C(=O)O",
+   "sinonim": []
+  },
+  {
+   "kode": "asetosal",
+   "nama": "Asetosal (asam asetilsalisilat)",
+   "jenis": "zat_aktif",
+   "kategori": "AINS, antiplatelet",
+   "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+   "sinonim": [
+    "Aspirin",
+    "Acetylsalicylic acid",
+    "Asam asetilsalisilat"
+   ]
+  },
+  {
+   "kode": "diklofenak_na",
+   "nama": "Natrium diklofenak",
+   "jenis": "zat_aktif",
+   "kategori": "AINS",
+   "smiles": "OC(=O)Cc1ccccc1Nc1c(Cl)cccc1Cl",
+   "sinonim": [
+    "Diclofenac sodium",
+    "Diklofenak"
+   ]
+  },
+  {
+   "kode": "asam_mefenamat",
+   "nama": "Asam mefenamat",
+   "jenis": "zat_aktif",
+   "kategori": "AINS",
+   "smiles": "Cc1cccc(Nc2ccccc2C(=O)O)c1C",
+   "sinonim": [
+    "Mefenamic acid"
+   ]
+  },
+  {
+   "kode": "meloksikam",
+   "nama": "Meloksikam",
+   "jenis": "zat_aktif",
+   "kategori": "AINS",
+   "smiles": "CN1C(C(=O)Nc2ncc(C)s2)=C(O)c2ccccc2S1(=O)=O",
+   "sinonim": [
+    "Meloxicam"
+   ]
+  },
+  {
+   "kode": "amlodipin_besilat",
+   "nama": "Amlodipin besilat",
+   "jenis": "zat_aktif",
+   "kategori": "Antihipertensi",
+   "smiles": "CCOC(=O)C1=C(COCCN)NC(C)=C(C(=O)OC)C1c1ccccc1Cl",
+   "sinonim": [
+    "Amlodipine besylate",
+    "Amlodipin",
+    "Amlodipine"
+   ]
+  },
+  {
+   "kode": "kaptopril",
+   "nama": "Kaptopril",
+   "jenis": "zat_aktif",
+   "kategori": "Antihipertensi",
+   "smiles": "CC(CS)C(=O)N1CCCC1C(=O)O",
+   "sinonim": [
+    "Captopril"
+   ]
+  },
+  {
+   "kode": "lisinopril",
+   "nama": "Lisinopril",
+   "jenis": "zat_aktif",
+   "kategori": "Antihipertensi",
+   "smiles": "NCCCCC(NC(CCc1ccccc1)C(=O)O)C(=O)N1CCCC1C(=O)O",
+   "sinonim": []
+  },
+  {
+   "kode": "enalapril_maleat",
+   "nama": "Enalapril maleat",
+   "jenis": "zat_aktif",
+   "kategori": "Antihipertensi",
+   "smiles": "CCOC(=O)C(CCc1ccccc1)NC(C)C(=O)N1CCCC1C(=O)O",
+   "sinonim": [
+    "Enalapril maleate",
+    "Enalapril"
+   ]
+  },
+  {
+   "kode": "propranolol_hcl",
+   "nama": "Propranolol HCl",
+   "jenis": "zat_aktif",
+   "kategori": "Beta-bloker",
+   "smiles": "CC(C)NCC(O)COc1cccc2ccccc12",
+   "sinonim": [
+    "Propranolol hydrochloride",
+    "Propranolol"
+   ]
+  },
+  {
+   "kode": "atenolol",
+   "nama": "Atenolol",
+   "jenis": "zat_aktif",
+   "kategori": "Beta-bloker",
+   "smiles": "CC(C)NCC(O)COc1ccc(CC(N)=O)cc1",
+   "sinonim": []
+  },
+  {
+   "kode": "hidroklorotiazid",
+   "nama": "Hidroklorotiazid",
+   "jenis": "zat_aktif",
+   "kategori": "Diuretik",
+   "smiles": "NS(=O)(=O)c1cc2c(cc1Cl)NCNS2(=O)=O",
+   "sinonim": [
+    "Hydrochlorothiazide",
+    "HCT",
+    "HCTZ"
+   ]
+  },
+  {
+   "kode": "furosemid",
+   "nama": "Furosemid",
+   "jenis": "zat_aktif",
+   "kategori": "Diuretik",
+   "smiles": "NS(=O)(=O)c1cc(C(=O)O)c(NCc2ccco2)cc1Cl",
+   "sinonim": [
+    "Furosemide"
+   ]
+  },
+  {
+   "kode": "metformin_hcl",
+   "nama": "Metformin HCl",
+   "jenis": "zat_aktif",
+   "kategori": "Antidiabetes",
+   "smiles": "CN(C)C(=N)NC(=N)N",
+   "sinonim": [
+    "Metformin hydrochloride",
+    "Metformin"
+   ]
+  },
+  {
+   "kode": "glibenklamid",
+   "nama": "Glibenklamid",
+   "jenis": "zat_aktif",
+   "kategori": "Antidiabetes",
+   "smiles": "COc1ccc(Cl)cc1C(=O)NCCc1ccc(cc1)S(=O)(=O)NC(=O)NC1CCCCC1",
+   "sinonim": [
+    "Glibenclamide",
+    "Glyburide"
+   ]
+  },
+  {
+   "kode": "simvastatin",
+   "nama": "Simvastatin",
+   "jenis": "zat_aktif",
+   "kategori": "Antilipid",
+   "smiles": "CCC(C)(C)C(=O)OC1CC(C)C=C2C=CC(C)C(CCC3CC(O)CC(=O)O3)C12",
+   "sinonim": []
+  },
+  {
+   "kode": "atorvastatin_ca",
+   "nama": "Atorvastatin kalsium",
+   "jenis": "zat_aktif",
+   "kategori": "Antilipid",
+   "smiles": "CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccccc2)c(-c2ccc(F)cc2)n1CCC(O)CC(O)CC(=O)O",
+   "sinonim": [
+    "Atorvastatin calcium",
+    "Atorvastatin"
+   ]
+  },
+  {
+   "kode": "omeprazol",
+   "nama": "Omeprazol",
+   "jenis": "zat_aktif",
+   "kategori": "Antitukak",
+   "smiles": "COc1ccc2[nH]c(nc2c1)S(=O)Cc1ncc(C)c(OC)c1C",
+   "sinonim": [
+    "Omeprazole"
+   ]
+  },
+  {
+   "kode": "famotidin",
+   "nama": "Famotidin",
+   "jenis": "zat_aktif",
+   "kategori": "Antitukak",
+   "smiles": "NC(N)=Nc1nc(CSCCC(N)=NS(N)(=O)=O)cs1",
+   "sinonim": [
+    "Famotidine"
+   ]
+  },
+  {
+   "kode": "amoksisilin",
+   "nama": "Amoksisilin trihidrat",
+   "jenis": "zat_aktif",
+   "kategori": "Antibiotik",
+   "smiles": "CC1(C)SC2C(NC(=O)C(N)c3ccc(O)cc3)C(=O)N2C1C(=O)O",
+   "sinonim": [
+    "Amoxicillin trihydrate",
+    "Amoksisilin",
+    "Amoxicillin"
+   ]
+  },
+  {
+   "kode": "siprofloksasin_hcl",
+   "nama": "Siprofloksasin HCl",
+   "jenis": "zat_aktif",
+   "kategori": "Antibiotik",
+   "smiles": "OC(=O)c1cn(C2CC2)c2cc(N3CCNCC3)c(F)cc2c1=O",
+   "sinonim": [
+    "Ciprofloxacin hydrochloride",
+    "Siprofloksasin",
+    "Ciprofloxacin"
+   ]
+  },
+  {
+   "kode": "sulfametoksazol",
+   "nama": "Sulfametoksazol",
+   "jenis": "zat_aktif",
+   "kategori": "Antibiotik",
+   "smiles": "Cc1cc(NS(=O)(=O)c2ccc(N)cc2)no1",
+   "sinonim": [
+    "Sulfamethoxazole"
+   ]
+  },
+  {
+   "kode": "isoniazid",
+   "nama": "Isoniazid",
+   "jenis": "zat_aktif",
+   "kategori": "Antituberkulosis",
+   "smiles": "NNC(=O)c1ccncc1",
+   "sinonim": [
+    "INH"
+   ]
+  },
+  {
+   "kode": "klorfeniramin_maleat",
+   "nama": "Klorfeniramin maleat",
+   "jenis": "zat_aktif",
+   "kategori": "Antihistamin",
+   "smiles": "CN(C)CCC(c1ccc(Cl)cc1)c1ccccn1",
+   "sinonim": [
+    "Chlorpheniramine maleate",
+    "CTM",
+    "Klorfeniramin"
+   ]
+  },
+  {
+   "kode": "loratadin",
+   "nama": "Loratadin",
+   "jenis": "zat_aktif",
+   "kategori": "Antihistamin",
+   "smiles": "CCOC(=O)N1CCC(=C2c3ccc(Cl)cc3CCc3cccnc23)CC1",
+   "sinonim": [
+    "Loratadine"
+   ]
+  },
+  {
+   "kode": "deksametason",
+   "nama": "Deksametason",
+   "jenis": "zat_aktif",
+   "kategori": "Kortikosteroid",
+   "smiles": "CC1CC2C3CCC4=CC(=O)C=CC4(C)C3(F)C(O)CC2(C)C1(O)C(=O)CO",
+   "sinonim": [
+    "Dexamethasone"
+   ]
+  },
+  {
+   "kode": "metoklopramid_hcl",
+   "nama": "Metoklopramid HCl",
+   "jenis": "zat_aktif",
+   "kategori": "Antiemetik",
+   "smiles": "CCN(CC)CCNC(=O)c1cc(Cl)c(N)cc1OC",
+   "sinonim": [
+    "Metoclopramide hydrochloride",
+    "Metoklopramid"
+   ]
+  },
+  {
+   "kode": "gabapentin",
+   "nama": "Gabapentin",
+   "jenis": "zat_aktif",
+   "kategori": "Antiepilepsi",
+   "smiles": "NCC1(CC(=O)O)CCCCC1",
+   "sinonim": []
+  },
+  {
+   "kode": "asam_askorbat",
+   "nama": "Asam askorbat",
+   "jenis": "zat_aktif",
+   "kategori": "Vitamin",
+   "smiles": "OCC(O)C1OC(=O)C(O)=C1O",
+   "sinonim": [
+    "Ascorbic acid",
+    "Vitamin C"
+   ]
+  },
+  {
+   "kode": "laktosa_monohidrat",
+   "nama": "Laktosa monohidrat",
+   "jenis": "eksipien",
+   "kategori": "Pengisi",
+   "smiles": "OCC1OC(OC2C(CO)OC(O)C(O)C2O)C(O)C(O)C1O",
+   "sinonim": [
+    "Lactose monohydrate",
+    "Laktosa",
+    "Lactose"
+   ]
+  },
+  {
+   "kode": "mcc",
+   "nama": "Selulosa mikrokristalin (MCC)",
+   "jenis": "eksipien",
+   "kategori": "Pengisi",
+   "smiles": null,
+   "sinonim": [
+    "Microcrystalline cellulose",
+    "Avicel",
+    "Mikrokristalin selulosa"
+   ]
+  },
+  {
+   "kode": "manitol",
+   "nama": "Manitol",
+   "jenis": "eksipien",
+   "kategori": "Pengisi",
+   "smiles": "OCC(O)C(O)C(O)C(O)CO",
+   "sinonim": [
+    "Mannitol"
+   ]
+  },
+  {
+   "kode": "dikalsium_fosfat",
+   "nama": "Dikalsium fosfat dihidrat",
+   "jenis": "eksipien",
+   "kategori": "Pengisi",
+   "smiles": null,
+   "sinonim": [
+    "Dibasic calcium phosphate dihydrate",
+    "Kalsium hidrogen fosfat"
+   ]
+  },
+  {
+   "kode": "kalsium_karbonat",
+   "nama": "Kalsium karbonat",
+   "jenis": "eksipien",
+   "kategori": "Pengisi",
+   "smiles": null,
+   "sinonim": [
+    "Calcium carbonate"
+   ]
+  },
+  {
+   "kode": "amilum_jagung",
+   "nama": "Amilum jagung",
+   "jenis": "eksipien",
+   "kategori": "Pengisi",
+   "smiles": null,
+   "sinonim": [
+    "Corn starch",
+    "Maize starch",
+    "Pati jagung"
+   ]
+  },
+  {
+   "kode": "pati_pregelatinasi",
+   "nama": "Pati pregelatinasi",
+   "jenis": "eksipien",
+   "kategori": "Pengikat",
+   "smiles": null,
+   "sinonim": [
+    "Pregelatinized starch",
+    "Starch 1500"
+   ]
+  },
+  {
+   "kode": "sukrosa",
+   "nama": "Sukrosa",
+   "jenis": "eksipien",
+   "kategori": "Pengisi",
+   "smiles": "OCC1OC(OC2(CO)OC(CO)C(O)C2O)C(O)C(O)C1O",
+   "sinonim": [
+    "Sucrose",
+    "Gula"
+   ]
+  },
+  {
+   "kode": "povidon",
+   "nama": "Povidon (PVP K30)",
+   "jenis": "eksipien",
+   "kategori": "Pengikat",
+   "smiles": null,
+   "sinonim": [
+    "Povidone",
+    "PVP",
+    "Polivinilpirolidon"
+   ]
+  },
+  {
+   "kode": "hpmc",
+   "nama": "HPMC",
+   "jenis": "eksipien",
+   "kategori": "Pengikat",
+   "smiles": null,
+   "sinonim": [
+    "Hipromelosa",
+    "Hypromellose",
+    "Hidroksipropil metilselulosa"
+   ]
+  },
+  {
+   "kode": "gelatin",
+   "nama": "Gelatin",
+   "jenis": "eksipien",
+   "kategori": "Pengikat",
+   "smiles": null,
+   "sinonim": []
+  },
+  {
+   "kode": "gom_arab",
+   "nama": "Gom arab (akasia)",
+   "jenis": "eksipien",
+   "kategori": "Pengikat",
+   "smiles": null,
+   "sinonim": [
+    "Acacia",
+    "Gum arabic",
+    "Gom akasia"
+   ]
+  },
+  {
+   "kode": "natrium_amilum_glikolat",
+   "nama": "Natrium amilum glikolat",
+   "jenis": "eksipien",
+   "kategori": "Penghancur",
+   "smiles": null,
+   "sinonim": [
+    "Sodium starch glycolate",
+    "Natrium pati glikolat",
+    "Explotab",
+    "SSG"
+   ]
+  },
+  {
+   "kode": "kroskarmelosa_na",
+   "nama": "Kroskarmelosa natrium",
+   "jenis": "eksipien",
+   "kategori": "Penghancur",
+   "smiles": null,
+   "sinonim": [
+    "Croscarmellose sodium",
+    "Ac-Di-Sol"
+   ]
+  },
+  {
+   "kode": "krospovidon",
+   "nama": "Krospovidon",
+   "jenis": "eksipien",
+   "kategori": "Penghancur",
+   "smiles": null,
+   "sinonim": [
+    "Crospovidone"
+   ]
+  },
+  {
+   "kode": "magnesium_stearat",
+   "nama": "Magnesium stearat",
+   "jenis": "eksipien",
+   "kategori": "Pelicin",
+   "smiles": "CCCCCCCCCCCCCCCCCC(=O)[O-].CCCCCCCCCCCCCCCCCC(=O)[O-].[Mg+2]",
+   "sinonim": [
+    "Magnesium stearate",
+    "Mg stearat"
+   ]
+  },
+  {
+   "kode": "asam_stearat",
+   "nama": "Asam stearat",
+   "jenis": "eksipien",
+   "kategori": "Pelicin",
+   "smiles": "CCCCCCCCCCCCCCCCCC(=O)O",
+   "sinonim": [
+    "Stearic acid"
+   ]
+  },
+  {
+   "kode": "talk",
+   "nama": "Talk",
+   "jenis": "eksipien",
+   "kategori": "Pelicin",
+   "smiles": null,
+   "sinonim": [
+    "Talc",
+    "Talkum"
+   ]
+  },
+  {
+   "kode": "natrium_stearil_fumarat",
+   "nama": "Natrium stearil fumarat",
+   "jenis": "eksipien",
+   "kategori": "Pelicin",
+   "smiles": "CCCCCCCCCCCCCCCCCCOC(=O)/C=C/C(=O)[O-].[Na+]",
+   "sinonim": [
+    "Sodium stearyl fumarate",
+    "Pruv"
+   ]
+  },
+  {
+   "kode": "silikon_dioksida_koloidal",
+   "nama": "Koloidal silikon dioksida",
+   "jenis": "eksipien",
+   "kategori": "Glidan",
+   "smiles": null,
+   "sinonim": [
+    "Colloidal silicon dioxide",
+    "Aerosil",
+    "Silika koloidal"
+   ]
+  },
+  {
+   "kode": "peg_6000",
+   "nama": "PEG 6000",
+   "jenis": "eksipien",
+   "kategori": "Pelicin",
+   "smiles": null,
+   "sinonim": [
+    "Polyethylene glycol 6000",
+    "Makrogol 6000",
+    "Polietilen glikol 6000"
+   ]
+  },
+  {
+   "kode": "natrium_lauril_sulfat",
+   "nama": "Natrium lauril sulfat",
+   "jenis": "eksipien",
+   "kategori": "Pembasah",
+   "smiles": "CCCCCCCCCCCCOS(=O)(=O)[O-].[Na+]",
+   "sinonim": [
+    "Sodium lauryl sulfate",
+    "SLS",
+    "Natrium dodesil sulfat"
+   ]
+  },
+  {
+   "kode": "asam_sitrat",
+   "nama": "Asam sitrat",
+   "jenis": "eksipien",
+   "kategori": "Pengasam",
+   "smiles": "OC(=O)CC(O)(CC(=O)O)C(=O)O",
+   "sinonim": [
+    "Citric acid"
+   ]
+  },
+  {
+   "kode": "aspartam",
+   "nama": "Aspartam",
+   "jenis": "eksipien",
+   "kategori": "Pemanis",
+   "smiles": "COC(=O)C(Cc1ccccc1)NC(=O)C(N)CC(=O)O",
+   "sinonim": [
+    "Aspartame"
+   ]
+  },
+  {
+   "kode": "magnesium_oksida",
+   "nama": "Magnesium oksida",
+   "jenis": "eksipien",
+   "kategori": "Pengisi",
+   "smiles": "[O-2].[Mg+2]",
+   "sinonim": [
+    "Magnesium oxide",
+    "MgO"
+   ]
+  }
+ ],
+ "sumber": [
+  {
+   "kode": "hpe_laktosa",
+   "jenis": "buku",
+   "rujukan": "Sheskey PJ, Hancock BC, Moss GP, Goldfarb DJ (ed.). Handbook of Pharmaceutical Excipients, edisi 9. London: Pharmaceutical Press; 2020. Monografi Lactose Monohydrate, bagian Incompatibilities.",
+   "tahun": 2020,
+   "doi": null,
+   "catatan": "Cantumkan nomor halaman."
+  },
+  {
+   "kode": "hpe_mg_stearat",
+   "jenis": "buku",
+   "rujukan": "Sheskey PJ, Hancock BC, Moss GP, Goldfarb DJ (ed.). Handbook of Pharmaceutical Excipients, edisi 9. London: Pharmaceutical Press; 2020. Monografi Magnesium Stearate, bagian Incompatibilities.",
+   "tahun": 2020,
+   "doi": null,
+   "catatan": "Cantumkan nomor halaman."
+  },
+  {
+   "kode": "hpe_kalsium_karbonat",
+   "jenis": "buku",
+   "rujukan": "Sheskey PJ, Hancock BC, Moss GP, Goldfarb DJ (ed.). Handbook of Pharmaceutical Excipients, edisi 9. London: Pharmaceutical Press; 2020. Monografi Calcium Carbonate, bagian Incompatibilities.",
+   "tahun": 2020,
+   "doi": null,
+   "catatan": "Cantumkan nomor halaman."
+  },
+  {
+   "kode": "hpe_mg_oksida",
+   "jenis": "buku",
+   "rujukan": "Sheskey PJ, Hancock BC, Moss GP, Goldfarb DJ (ed.). Handbook of Pharmaceutical Excipients, edisi 9. London: Pharmaceutical Press; 2020. Monografi Magnesium Oxide, bagian Incompatibilities.",
+   "tahun": 2020,
+   "doi": null,
+   "catatan": "Cantumkan nomor halaman."
+  },
+  {
+   "kode": "hpe_povidon",
+   "jenis": "buku",
+   "rujukan": "Sheskey PJ, Hancock BC, Moss GP, Goldfarb DJ (ed.). Handbook of Pharmaceutical Excipients, edisi 9. London: Pharmaceutical Press; 2020. Monografi Povidone, bagian Incompatibilities.",
+   "tahun": 2020,
+   "doi": null,
+   "catatan": "Cantumkan nomor halaman."
+  },
+  {
+   "kode": "hpe_akasia",
+   "jenis": "buku",
+   "rujukan": "Sheskey PJ, Hancock BC, Moss GP, Goldfarb DJ (ed.). Handbook of Pharmaceutical Excipients, edisi 9. London: Pharmaceutical Press; 2020. Monografi Acacia, bagian Incompatibilities.",
+   "tahun": 2020,
+   "doi": null,
+   "catatan": "Cantumkan nomor halaman."
+  },
+  {
+   "kode": "abdoh_2004",
+   "jenis": "jurnal",
+   "rujukan": "Abdoh A, Al-Omari MM, Badwan AA, Jaber AMY. Amlodipine besylate–excipients interaction in solid dosage form. Pharm Dev Technol. 2004;9(1):15–24.",
+   "tahun": 2004,
+   "doi": null,
+   "catatan": "Cari dan isi DOI, kondisi uji, dan metode analisis."
+  },
+  {
+   "kode": "kararli_1989",
+   "jenis": "jurnal",
+   "rujukan": "Kararli TT, Needham TE, Seul CJ, Finnegan PM. Solid-state interaction of magnesium oxide and ibuprofen to form a salt. Pharm Res. 1989;6(9):804–808.",
+   "tahun": 1989,
+   "doi": null,
+   "catatan": "Cari dan isi DOI, kondisi uji, dan metode analisis."
+  },
+  {
+   "kode": "kornblum_1967",
+   "jenis": "jurnal",
+   "rujukan": "Kornblum SS, Zoglio MA. Pharmaceutical heterogeneous systems I. Hydrolysis of aspirin in combination with tablet lubricants in an aqueous suspension. J Pharm Sci. 1967;56(12):1569–1575.",
+   "tahun": 1967,
+   "doi": null,
+   "catatan": "Cari dan isi DOI, kondisi uji, dan metode analisis."
+  },
+  {
+   "kode": "wirth_1998",
+   "jenis": "jurnal",
+   "rujukan": "Wirth DD, Baertschi SW, Johnson RA, dkk. Maillard reaction of lactose and fluoxetine hydrochloride, a secondary amine. J Pharm Sci. 1998;87(1):31–39.",
+   "tahun": 1998,
+   "doi": null,
+   "catatan": "Bukti untuk amina sekunder secara umum (zat uji: fluoksetin)."
+  }
+ ],
+ "sifat_reaktif_eksipien": [
+  {
+   "eksipien": "laktosa_monohidrat",
+   "gugus": "amina_primer",
+   "jenis_reaksi": "Reaksi Maillard",
+   "keterangan": "Gula pereduksi bereaksi dengan amina primer membentuk glikosilamin lalu produk Amadori yang berwarna kecokelatan.",
+   "sumber": "hpe_laktosa"
+  },
+  {
+   "eksipien": "laktosa_monohidrat",
+   "gugus": "amina_sekunder",
+   "jenis_reaksi": "Reaksi Maillard",
+   "keterangan": "Amina sekunder juga dapat bereaksi dengan gula pereduksi, umumnya lebih lambat dari amina primer.",
+   "sumber": "wirth_1998"
+  },
+  {
+   "eksipien": "laktosa_monohidrat",
+   "gugus": "hidrazida",
+   "jenis_reaksi": "Kondensasi dengan gula pereduksi",
+   "keterangan": "Gugus hidrazida bereaksi dengan gugus karbonil gula pereduksi membentuk hidrazon.",
+   "sumber": "hpe_laktosa"
+  },
+  {
+   "eksipien": "laktosa_monohidrat",
+   "gugus": "amina_aromatik",
+   "jenis_reaksi": "Reaksi Maillard",
+   "keterangan": "Amina aromatik primer dapat bereaksi dengan gula pereduksi, umumnya lebih lambat.",
+   "sumber": null
+  },
+  {
+   "eksipien": "sukrosa",
+   "gugus": "amina_primer",
+   "jenis_reaksi": "Reaksi Maillard setelah hidrolisis",
+   "keterangan": "Sukrosa dapat terhidrolisis menjadi glukosa dan fruktosa yang merupakan gula pereduksi.",
+   "sumber": null
+  },
+  {
+   "eksipien": "sukrosa",
+   "gugus": "amina_sekunder",
+   "jenis_reaksi": "Reaksi Maillard setelah hidrolisis",
+   "keterangan": "Sukrosa dapat terhidrolisis menjadi gula pereduksi.",
+   "sumber": null
+  },
+  {
+   "eksipien": "sukrosa",
+   "gugus": "hidrazida",
+   "jenis_reaksi": "Kondensasi setelah hidrolisis",
+   "keterangan": "Produk hidrolisis sukrosa dapat bereaksi dengan gugus hidrazida.",
+   "sumber": null
+  },
+  {
+   "eksipien": "magnesium_stearat",
+   "gugus": "ester",
+   "jenis_reaksi": "Hidrolisis ester dipercepat basa",
+   "keterangan": "Lingkungan basa dan kandungan air dari magnesium stearat dapat mempercepat hidrolisis ikatan ester.",
+   "sumber": null
+  },
+  {
+   "eksipien": "magnesium_stearat",
+   "gugus": "beta_laktam",
+   "jenis_reaksi": "Hidrolisis cincin beta-laktam",
+   "keterangan": "Lingkungan basa dapat mempercepat pembukaan cincin beta-laktam.",
+   "sumber": null
+  },
+  {
+   "eksipien": "magnesium_stearat",
+   "gugus": "enediol",
+   "jenis_reaksi": "Oksidasi dipercepat basa",
+   "keterangan": "Senyawa enediol seperti vitamin C lebih mudah teroksidasi pada lingkungan basa.",
+   "sumber": null
+  },
+  {
+   "eksipien": "magnesium_oksida",
+   "gugus": "asam_karboksilat",
+   "jenis_reaksi": "Reaksi asam-basa (pembentukan garam)",
+   "keterangan": "Oksida basa kuat dapat bereaksi dengan zat aktif bersifat asam dalam keadaan padat.",
+   "sumber": "hpe_mg_oksida"
+  },
+  {
+   "eksipien": "magnesium_oksida",
+   "gugus": "ester",
+   "jenis_reaksi": "Hidrolisis ester dipercepat basa",
+   "keterangan": "Basa kuat mempercepat hidrolisis ester bila ada air.",
+   "sumber": null
+  },
+  {
+   "eksipien": "kalsium_karbonat",
+   "gugus": "asam_karboksilat",
+   "jenis_reaksi": "Reaksi asam-basa",
+   "keterangan": "Karbonat bereaksi dengan zat bersifat asam dan dapat melepas karbon dioksida.",
+   "sumber": "hpe_kalsium_karbonat"
+  },
+  {
+   "eksipien": "dikalsium_fosfat",
+   "gugus": "asam_karboksilat",
+   "jenis_reaksi": "Reaksi asam-basa lemah",
+   "keterangan": "Garam fosfat bersifat basa lemah dan dapat memengaruhi zat aktif asam.",
+   "sumber": null
+  },
+  {
+   "eksipien": "povidon",
+   "gugus": "tiol",
+   "jenis_reaksi": "Oksidasi oleh peroksida",
+   "keterangan": "Sisa peroksida pada povidon dapat mengoksidasi gugus yang mudah teroksidasi.",
+   "sumber": "hpe_povidon"
+  },
+  {
+   "eksipien": "povidon",
+   "gugus": "enediol",
+   "jenis_reaksi": "Oksidasi oleh peroksida",
+   "keterangan": "Sisa peroksida pada povidon dapat mengoksidasi gugus enediol.",
+   "sumber": "hpe_povidon"
+  },
+  {
+   "eksipien": "krospovidon",
+   "gugus": "tiol",
+   "jenis_reaksi": "Oksidasi oleh peroksida",
+   "keterangan": "Krospovidon dapat mengandung sisa peroksida.",
+   "sumber": null
+  },
+  {
+   "eksipien": "krospovidon",
+   "gugus": "enediol",
+   "jenis_reaksi": "Oksidasi oleh peroksida",
+   "keterangan": "Krospovidon dapat mengandung sisa peroksida.",
+   "sumber": null
+  },
+  {
+   "eksipien": "peg_6000",
+   "gugus": "tiol",
+   "jenis_reaksi": "Oksidasi oleh peroksida",
+   "keterangan": "PEG dapat mengandung peroksida dari autooksidasi.",
+   "sumber": null
+  },
+  {
+   "eksipien": "peg_6000",
+   "gugus": "enediol",
+   "jenis_reaksi": "Oksidasi oleh peroksida",
+   "keterangan": "PEG dapat mengandung peroksida dari autooksidasi.",
+   "sumber": null
+  },
+  {
+   "eksipien": "peg_6000",
+   "gugus": "amina_primer",
+   "jenis_reaksi": "Formilasi oleh pengotor aldehida",
+   "keterangan": "Pengotor formaldehida dan asam format pada PEG dapat bereaksi dengan amina primer.",
+   "sumber": null
+  },
+  {
+   "eksipien": "gom_arab",
+   "gugus": "fenol",
+   "jenis_reaksi": "Oksidasi enzimatis",
+   "keterangan": "Gom arab mengandung enzim oksidase yang dapat mengoksidasi senyawa fenolik.",
+   "sumber": "hpe_akasia"
+  },
+  {
+   "eksipien": "gom_arab",
+   "gugus": "enediol",
+   "jenis_reaksi": "Oksidasi enzimatis",
+   "keterangan": "Enzim oksidase pada gom arab dapat mengoksidasi senyawa yang mudah teroksidasi.",
+   "sumber": "hpe_akasia"
+  },
+  {
+   "eksipien": "asam_sitrat",
+   "gugus": "sulfoksida",
+   "jenis_reaksi": "Degradasi dalam suasana asam",
+   "keterangan": "Benzimidazol sulfoksida seperti omeprazol terurai cepat dalam suasana asam.",
+   "sumber": null
+  },
+  {
+   "eksipien": "asam_sitrat",
+   "gugus": "beta_laktam",
+   "jenis_reaksi": "Hidrolisis cincin beta-laktam",
+   "keterangan": "Suasana asam dapat mempercepat pembukaan cincin beta-laktam.",
+   "sumber": null
+  },
+  {
+   "eksipien": "asam_stearat",
+   "gugus": "sulfoksida",
+   "jenis_reaksi": "Degradasi dalam suasana asam",
+   "keterangan": "Eksipien asam dapat menurunkan stabilitas zat aktif yang labil asam.",
+   "sumber": null
+  },
+  {
+   "eksipien": "kroskarmelosa_na",
+   "gugus": "amina_tersier",
+   "jenis_reaksi": "Ikatan ionik (adsorpsi)",
+   "keterangan": "Polimer anionik dapat mengikat zat aktif basa sehingga pelepasan obat berubah.",
+   "sumber": null
+  },
+  {
+   "eksipien": "kroskarmelosa_na",
+   "gugus": "guanidin",
+   "jenis_reaksi": "Ikatan ionik (adsorpsi)",
+   "keterangan": "Polimer anionik dapat mengikat zat aktif kationik.",
+   "sumber": null
+  },
+  {
+   "eksipien": "natrium_amilum_glikolat",
+   "gugus": "amina_tersier",
+   "jenis_reaksi": "Ikatan ionik (adsorpsi)",
+   "keterangan": "Polimer anionik dapat mengikat zat aktif basa.",
+   "sumber": null
+  },
+  {
+   "eksipien": "natrium_amilum_glikolat",
+   "gugus": "guanidin",
+   "jenis_reaksi": "Ikatan ionik (adsorpsi)",
+   "keterangan": "Polimer anionik dapat mengikat zat aktif kationik.",
+   "sumber": null
+  },
+  {
+   "eksipien": "natrium_lauril_sulfat",
+   "gugus": "amina_tersier",
+   "jenis_reaksi": "Pembentukan pasangan ion",
+   "keterangan": "Surfaktan anionik dapat membentuk pasangan ion yang kurang larut dengan zat aktif kationik.",
+   "sumber": null
+  },
+  {
+   "eksipien": "natrium_lauril_sulfat",
+   "gugus": "guanidin",
+   "jenis_reaksi": "Pembentukan pasangan ion",
+   "keterangan": "Surfaktan anionik dapat membentuk pasangan ion dengan zat aktif kationik.",
+   "sumber": null
+  }
+ ],
+ "interaksi": [
+  {
+   "zat_aktif": "amlodipin_besilat",
+   "eksipien": "laktosa_monohidrat",
+   "jenis": "kimia",
+   "tingkat_bukti": "eksperimen_langsung",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi Maillard pada gugus amina primer amlodipin",
+   "dampak": "Terbentuk produk degradasi dan perubahan warna",
+   "kondisi_uji": "Campuran biner, kondisi dipercepat (isi detail dari artikel)",
+   "sumber": "abdoh_2004",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf awal, menunggu verifikasi Naila."
+  },
+  {
+   "zat_aktif": "asetosal",
+   "eksipien": "magnesium_stearat",
+   "jenis": "kimia",
+   "tingkat_bukti": "handbook",
+   "hasil": "risiko",
+   "mekanisme": "Hidrolisis ester asetosal dipercepat lingkungan basa",
+   "dampak": "Kadar asetosal turun, terbentuk asam salisilat dan asam asetat",
+   "kondisi_uji": "Pernyataan inkompatibilitas di monografi",
+   "sumber": "hpe_mg_stearat",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf awal, menunggu verifikasi Naila."
+  },
+  {
+   "zat_aktif": "asetosal",
+   "eksipien": "magnesium_stearat",
+   "jenis": "kimia",
+   "tingkat_bukti": "eksperimen_langsung",
+   "hasil": "risiko",
+   "mekanisme": "Hidrolisis asetosal dengan pelicin",
+   "dampak": "Laju hidrolisis asetosal meningkat",
+   "kondisi_uji": "Suspensi berair dengan pelicin tablet (isi detail dari artikel)",
+   "sumber": "kornblum_1967",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf awal, menunggu verifikasi Naila."
+  },
+  {
+   "zat_aktif": "ibuprofen",
+   "eksipien": "magnesium_oksida",
+   "jenis": "kimia",
+   "tingkat_bukti": "eksperimen_langsung",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa dalam keadaan padat membentuk garam magnesium",
+   "dampak": "Sifat fisik dan pelepasan ibuprofen berubah",
+   "kondisi_uji": "Campuran biner padat (isi detail dari artikel)",
+   "sumber": "kararli_1989",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf awal, menunggu verifikasi Naila."
+  },
+  {
+   "zat_aktif": "parasetamol",
+   "eksipien": "gom_arab",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Oksidasi enzimatis",
+   "dampak": "Gom arab mengandung enzim oksidase yang dapat mengoksidasi senyawa fenolik.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_akasia",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "ibuprofen",
+   "eksipien": "magnesium_oksida",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa (pembentukan garam)",
+   "dampak": "Oksida basa kuat dapat bereaksi dengan zat aktif bersifat asam dalam keadaan padat.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_mg_oksida",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "ibuprofen",
+   "eksipien": "kalsium_karbonat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa",
+   "dampak": "Karbonat bereaksi dengan zat bersifat asam dan dapat melepas karbon dioksida.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_kalsium_karbonat",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "asetosal",
+   "eksipien": "magnesium_oksida",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa (pembentukan garam)",
+   "dampak": "Oksida basa kuat dapat bereaksi dengan zat aktif bersifat asam dalam keadaan padat.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_mg_oksida",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "asetosal",
+   "eksipien": "kalsium_karbonat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa",
+   "dampak": "Karbonat bereaksi dengan zat bersifat asam dan dapat melepas karbon dioksida.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_kalsium_karbonat",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "diklofenak_na",
+   "eksipien": "magnesium_oksida",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa (pembentukan garam)",
+   "dampak": "Oksida basa kuat dapat bereaksi dengan zat aktif bersifat asam dalam keadaan padat.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_mg_oksida",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "diklofenak_na",
+   "eksipien": "kalsium_karbonat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa",
+   "dampak": "Karbonat bereaksi dengan zat bersifat asam dan dapat melepas karbon dioksida.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_kalsium_karbonat",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "asam_mefenamat",
+   "eksipien": "magnesium_oksida",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa (pembentukan garam)",
+   "dampak": "Oksida basa kuat dapat bereaksi dengan zat aktif bersifat asam dalam keadaan padat.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_mg_oksida",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "asam_mefenamat",
+   "eksipien": "kalsium_karbonat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa",
+   "dampak": "Karbonat bereaksi dengan zat bersifat asam dan dapat melepas karbon dioksida.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_kalsium_karbonat",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "amlodipin_besilat",
+   "eksipien": "laktosa_monohidrat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi Maillard",
+   "dampak": "Gula pereduksi bereaksi dengan amina primer membentuk glikosilamin lalu produk Amadori yang berwarna kecokelatan.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_laktosa",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "kaptopril",
+   "eksipien": "magnesium_oksida",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa (pembentukan garam)",
+   "dampak": "Oksida basa kuat dapat bereaksi dengan zat aktif bersifat asam dalam keadaan padat.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_mg_oksida",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "kaptopril",
+   "eksipien": "kalsium_karbonat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa",
+   "dampak": "Karbonat bereaksi dengan zat bersifat asam dan dapat melepas karbon dioksida.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_kalsium_karbonat",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "kaptopril",
+   "eksipien": "povidon",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Oksidasi oleh peroksida",
+   "dampak": "Sisa peroksida pada povidon dapat mengoksidasi gugus yang mudah teroksidasi.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_povidon",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "lisinopril",
+   "eksipien": "laktosa_monohidrat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi Maillard",
+   "dampak": "Gula pereduksi bereaksi dengan amina primer membentuk glikosilamin lalu produk Amadori yang berwarna kecokelatan.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_laktosa",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "lisinopril",
+   "eksipien": "laktosa_monohidrat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi Maillard",
+   "dampak": "Amina sekunder juga dapat bereaksi dengan gula pereduksi, umumnya lebih lambat dari amina primer.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "wirth_1998",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "lisinopril",
+   "eksipien": "magnesium_oksida",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa (pembentukan garam)",
+   "dampak": "Oksida basa kuat dapat bereaksi dengan zat aktif bersifat asam dalam keadaan padat.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_mg_oksida",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "lisinopril",
+   "eksipien": "kalsium_karbonat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa",
+   "dampak": "Karbonat bereaksi dengan zat bersifat asam dan dapat melepas karbon dioksida.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_kalsium_karbonat",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "enalapril_maleat",
+   "eksipien": "laktosa_monohidrat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi Maillard",
+   "dampak": "Amina sekunder juga dapat bereaksi dengan gula pereduksi, umumnya lebih lambat dari amina primer.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "wirth_1998",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "enalapril_maleat",
+   "eksipien": "magnesium_oksida",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa (pembentukan garam)",
+   "dampak": "Oksida basa kuat dapat bereaksi dengan zat aktif bersifat asam dalam keadaan padat.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_mg_oksida",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "enalapril_maleat",
+   "eksipien": "kalsium_karbonat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa",
+   "dampak": "Karbonat bereaksi dengan zat bersifat asam dan dapat melepas karbon dioksida.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_kalsium_karbonat",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "propranolol_hcl",
+   "eksipien": "laktosa_monohidrat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi Maillard",
+   "dampak": "Amina sekunder juga dapat bereaksi dengan gula pereduksi, umumnya lebih lambat dari amina primer.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "wirth_1998",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "atenolol",
+   "eksipien": "laktosa_monohidrat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi Maillard",
+   "dampak": "Amina sekunder juga dapat bereaksi dengan gula pereduksi, umumnya lebih lambat dari amina primer.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "wirth_1998",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "furosemid",
+   "eksipien": "magnesium_oksida",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa (pembentukan garam)",
+   "dampak": "Oksida basa kuat dapat bereaksi dengan zat aktif bersifat asam dalam keadaan padat.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_mg_oksida",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "furosemid",
+   "eksipien": "kalsium_karbonat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa",
+   "dampak": "Karbonat bereaksi dengan zat bersifat asam dan dapat melepas karbon dioksida.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_kalsium_karbonat",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "atorvastatin_ca",
+   "eksipien": "magnesium_oksida",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa (pembentukan garam)",
+   "dampak": "Oksida basa kuat dapat bereaksi dengan zat aktif bersifat asam dalam keadaan padat.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_mg_oksida",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "atorvastatin_ca",
+   "eksipien": "kalsium_karbonat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa",
+   "dampak": "Karbonat bereaksi dengan zat bersifat asam dan dapat melepas karbon dioksida.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_kalsium_karbonat",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "amoksisilin",
+   "eksipien": "laktosa_monohidrat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi Maillard",
+   "dampak": "Gula pereduksi bereaksi dengan amina primer membentuk glikosilamin lalu produk Amadori yang berwarna kecokelatan.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_laktosa",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "amoksisilin",
+   "eksipien": "magnesium_oksida",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa (pembentukan garam)",
+   "dampak": "Oksida basa kuat dapat bereaksi dengan zat aktif bersifat asam dalam keadaan padat.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_mg_oksida",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "amoksisilin",
+   "eksipien": "kalsium_karbonat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa",
+   "dampak": "Karbonat bereaksi dengan zat bersifat asam dan dapat melepas karbon dioksida.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_kalsium_karbonat",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "amoksisilin",
+   "eksipien": "gom_arab",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Oksidasi enzimatis",
+   "dampak": "Gom arab mengandung enzim oksidase yang dapat mengoksidasi senyawa fenolik.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_akasia",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "siprofloksasin_hcl",
+   "eksipien": "laktosa_monohidrat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi Maillard",
+   "dampak": "Amina sekunder juga dapat bereaksi dengan gula pereduksi, umumnya lebih lambat dari amina primer.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "wirth_1998",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "siprofloksasin_hcl",
+   "eksipien": "magnesium_oksida",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa (pembentukan garam)",
+   "dampak": "Oksida basa kuat dapat bereaksi dengan zat aktif bersifat asam dalam keadaan padat.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_mg_oksida",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "siprofloksasin_hcl",
+   "eksipien": "kalsium_karbonat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa",
+   "dampak": "Karbonat bereaksi dengan zat bersifat asam dan dapat melepas karbon dioksida.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_kalsium_karbonat",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "isoniazid",
+   "eksipien": "laktosa_monohidrat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Kondensasi dengan gula pereduksi",
+   "dampak": "Gugus hidrazida bereaksi dengan gugus karbonil gula pereduksi membentuk hidrazon.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_laktosa",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "gabapentin",
+   "eksipien": "laktosa_monohidrat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi Maillard",
+   "dampak": "Gula pereduksi bereaksi dengan amina primer membentuk glikosilamin lalu produk Amadori yang berwarna kecokelatan.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_laktosa",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "gabapentin",
+   "eksipien": "magnesium_oksida",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa (pembentukan garam)",
+   "dampak": "Oksida basa kuat dapat bereaksi dengan zat aktif bersifat asam dalam keadaan padat.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_mg_oksida",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "gabapentin",
+   "eksipien": "kalsium_karbonat",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Reaksi asam-basa",
+   "dampak": "Karbonat bereaksi dengan zat bersifat asam dan dapat melepas karbon dioksida.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_kalsium_karbonat",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "asam_askorbat",
+   "eksipien": "povidon",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Oksidasi oleh peroksida",
+   "dampak": "Sisa peroksida pada povidon dapat mengoksidasi gugus enediol.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_povidon",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  },
+  {
+   "zat_aktif": "asam_askorbat",
+   "eksipien": "gom_arab",
+   "jenis": "kimia",
+   "tingkat_bukti": "sekunder",
+   "hasil": "risiko",
+   "mekanisme": "Oksidasi enzimatis",
+   "dampak": "Enzim oksidase pada gom arab dapat mengoksidasi senyawa yang mudah teroksidasi.",
+   "kondisi_uji": "Tidak ada uji langsung; diturunkan dari pernyataan kelas senyawa di sumber",
+   "sumber": "hpe_akasia",
+   "status_tinjauan": "belum_ditinjau",
+   "catatan": "Draf otomatis dari sifat reaktif eksipien, perlu diperiksa Naila."
+  }
+ ],
+ "demo": [
+  {
+   "nama": "Tablet amlodipin 5 mg",
+   "bentuk_sediaan": "tablet",
+   "item": [
+    {
+     "bahan": "amlodipin_besilat",
+     "persen": 5.0
+    },
+    {
+     "bahan": "laktosa_monohidrat",
+     "persen": 60.0
+    },
+    {
+     "bahan": "mcc",
+     "persen": 30.0
+    },
+    {
+     "bahan": "natrium_amilum_glikolat",
+     "persen": 4.0
+    },
+    {
+     "bahan": "magnesium_stearat",
+     "persen": 1.0
+    }
+   ]
+  },
+  {
+   "nama": "Tablet asetosal 80 mg",
+   "bentuk_sediaan": "tablet",
+   "item": [
+    {
+     "bahan": "asetosal",
+     "persen": 40.0
+    },
+    {
+     "bahan": "laktosa_monohidrat",
+     "persen": 35.0
+    },
+    {
+     "bahan": "amilum_jagung",
+     "persen": 18.9
+    },
+    {
+     "bahan": "talk",
+     "persen": 5.0
+    },
+    {
+     "bahan": "magnesium_stearat",
+     "persen": 1.0
+    },
+    {
+     "bahan": "Pewarna X",
+     "persen": 0.1
+    }
+   ]
+  }
+ ]
+}
