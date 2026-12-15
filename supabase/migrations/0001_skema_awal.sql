@@ -280,7 +280,10 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from formula f where f.id = fid and f.pemilik = auth.uid());
 $$;
 
-create policy "formula: lihat" on formula for select to authenticated using (public.boleh_lihat_formula(id));
+-- Kebijakan baca formula ditulis langsung (tanpa boleh_lihat_formula) agar insert ... returning
+-- bisa melihat baris yang baru dibuat.
+create policy "formula: lihat" on formula for select to authenticated
+  using (pemilik = auth.uid() or (organisasi_id is not null and organisasi_id = public.organisasi_saya()));
 create policy "formula: buat" on formula for insert to authenticated with check (pemilik = auth.uid());
 create policy "formula: ubah" on formula for update to authenticated using (pemilik = auth.uid()) with check (pemilik = auth.uid());
 create policy "formula: hapus" on formula for delete to authenticated using (pemilik = auth.uid());
