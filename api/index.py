@@ -15,20 +15,34 @@ from formusense import basis as bs  # noqa: E402
 from formusense.gugus import GUGUS, deteksi, svg_struktur  # noqa: E402
 from formusense.skrining import FormulaMasuk, skrining  # noqa: E402
 
-app = FastAPI(title="FormuSense API", docs_url="/api/py/docs", openapi_url="/api/py/openapi.json")
+# Dokumentasi API (/api/py/docs) hanya dibuka di luar produksi Vercel.
+PRODUKSI = os.getenv("VERCEL_ENV") == "production"
+app = FastAPI(
+    title="FormuSense API",
+    docs_url=None if PRODUKSI else "/api/py/docs",
+    redoc_url=None,
+    openapi_url=None if PRODUKSI else "/api/py/openapi.json",
+)
 
 asal = [o for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if o]
 app.add_middleware(CORSMiddleware, allow_origins=asal, allow_methods=["GET", "POST"], allow_headers=["*"])
 
 
-def ambil_basis(authorization: str | None = Header(None)) -> bs.Basis:
+def wajib_masuk(authorization: str | None = Header(None)) -> str | None:
+    """Memastikan pemanggil sudah masuk (bila Supabase aktif). Mengembalikan token, atau None di mode lokal."""
     if not bs.mode_supabase():
-        return bs.dari_seed()
+        return None
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(401, "Silakan masuk terlebih dahulu.")
     token = authorization.split(" ", 1)[1]
     if bs.verifikasi_token(token) is None:
         raise HTTPException(401, "Sesi tidak valid atau kedaluwarsa. Silakan masuk ulang.")
+    return token
+
+
+def ambil_basis(token: str | None = Depends(wajib_masuk)) -> bs.Basis:
+    if token is None:
+        return bs.dari_seed()
     return bs.dari_supabase(token)
 
 
@@ -67,7 +81,7 @@ def struktur(kode: str, basis: bs.Basis = Depends(ambil_basis)) -> Response:
     return Response(svg, media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
 
 
-@app.post("/api/py/analisis-smiles")
+@app.post("/api/py/analisis-smiles", dependencies=[Depends(wajib_masuk)])
 def analisis_smiles(data: dict) -> dict:
     """Untuk halaman admin: cek SMILES dan gugus yang terdeteksi sebelum disimpan."""
     smiles = str(data.get("smiles", ""))[:500]
@@ -78,7 +92,7 @@ def analisis_smiles(data: dict) -> dict:
     return {"gugus": list(deteksi(smiles)), "svg": svg_struktur(smiles)}
 
 
-@app.get("/api/py/pubchem")
+@app.get("/api/py/pubchem", dependencies=[Depends(wajib_masuk)])
 def pubchem(nama: str) -> dict:
     """Ambil CID, SMILES, dan rumus molekul dari PubChem (dipakai halaman admin saat menambah bahan)."""
     from urllib.parse import quote
