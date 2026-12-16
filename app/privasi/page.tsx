@@ -1,3 +1,5 @@
+import { MODE_DEMO } from "@/lib/demo";
+
 export const metadata = { title: "Kebijakan privasi" };
 
 export default function Privasi() {
@@ -5,7 +7,7 @@ export default function Privasi() {
     <main className="mx-auto max-w-3xl px-4 py-12 sm:px-7">
       <article className="flex flex-col gap-4 rounded-2xl border bg-card p-8 leading-relaxed">
         <h1 className="text-2xl font-bold">Kebijakan privasi</h1>
-        <p className="text-sm text-muted-foreground">Draf untuk prototipe. Perlu ditinjau tim sebelum peluncuran.</p>
+        {!MODE_DEMO && <p className="text-sm text-muted-foreground">Draf untuk prototipe. Perlu ditinjau tim sebelum peluncuran.</p>}
         <h2 className="text-lg font-semibold">Data yang kami simpan</h2>
         <p>Nama, email, formula yang Anda masukkan beserta konsentrasinya, hasil skrining, dan catatan kapan formula dibuka atau diunduh.</p>
         <h2 className="text-lg font-semibold">Siapa yang dapat melihat formula Anda</h2>

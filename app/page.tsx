@@ -5,6 +5,7 @@ import { LencanaHalal } from "@/components/halal";
 import { IKON, WARNA } from "@/components/status";
 import type { Status } from "@/lib/tipe";
 import { cn } from "@/lib/utils";
+import { MODE_DEMO } from "@/lib/demo";
 
 const WARNA_INFO: { s: Status; judul: string; isi: string }[] = [
   { s: "merah", judul: "Merah", isi: "Ada bukti kuat risiko interaksi, dari uji eksperimen atau Handbook." },
@@ -33,7 +34,9 @@ const HALAL = [
   {
     ikon: HandHeart,
     judul: "Jujur soal batasan",
-    isi: "Kami tidak menyatakan suatu bahan halal. Status halal ditetapkan lewat sertifikat halal BPJPH. Data penanda kami masih draf dan diverifikasi dengan rujukan LPPOM MUI dan BPJPH.",
+    isi: MODE_DEMO
+      ? "Kami tidak menyatakan suatu bahan halal. Status halal ditetapkan lewat sertifikat halal BPJPH. Penanda kami hanya menunjukkan bahan mana yang perlu dicek sertifikat halal pemasoknya, dengan rujukan LPPOM MUI dan BPJPH."
+      : "Kami tidak menyatakan suatu bahan halal. Status halal ditetapkan lewat sertifikat halal BPJPH. Data penanda kami masih draf dan diverifikasi dengan rujukan LPPOM MUI dan BPJPH.",
   },
 ];
 

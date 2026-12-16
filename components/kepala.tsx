@@ -7,6 +7,7 @@ import { Logo } from "@/components/logo";
 import { useSesi } from "@/components/sesi";
 import { supabase, supabaseAktif } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
+import { MODE_DEMO } from "@/lib/demo";
 
 const MENU = [
   { href: "/formula/baru", label: "Formula baru" },
@@ -52,7 +53,7 @@ export function Kepala() {
         )}
         <div className={cn("ml-auto flex items-center gap-3 text-sm text-muted-foreground", masuk && "sm:ml-0 sm:border-l sm:pl-5")}>
           {lokal ? (
-            <span title="Supabase belum dikonfigurasi: riwayat tersimpan di browser ini dan basis bukti memakai data draf." className="rounded-full bg-muted px-3 py-1 text-xs">Mode lokal</span>
+            <span title={MODE_DEMO ? "Riwayat tersimpan di browser ini." : "Supabase belum dikonfigurasi: riwayat tersimpan di browser ini dan basis bukti memakai data draf."} className="rounded-full bg-muted px-3 py-1 text-xs">Mode lokal</span>
           ) : pengguna ? (
             <>
               <Link href="/akun" className="hover:text-foreground">

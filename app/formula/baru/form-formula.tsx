@@ -11,12 +11,15 @@ import { LencanaHalal } from "@/components/halal";
 import { PemilihBahan } from "@/components/pemilih-bahan";
 import { api } from "@/lib/api";
 import { CONTOH_DEMO } from "@/lib/contoh";
-import { cekKadarFormula, isiKadar, SUMBER_KADAR, teksKadarLazim } from "@/lib/kadar-lazim";
+import { cekKadarFormula, isiKadar, kadarLazim, SUMBER_KADAR, teksKadarLazim } from "@/lib/kadar-lazim";
+import { cekKelengkapan } from "@/lib/kelengkapan";
+import { KartuKelengkapan } from "@/components/kelengkapan";
 import { KadarLazim } from "@/components/kadar";
 import { ambil, simpan } from "@/lib/penyimpanan";
 import { labelKategori, type BahanRingkas, type FormulaMasuk, type SifatProses } from "@/lib/tipe";
 import { bobotPerBatch, bobotPerSatuan, fmtBobot, fmtJumlah, infoSatuan } from "@/lib/satuan";
 import { cn } from "@/lib/utils";
+import { MODE_DEMO } from "@/lib/demo";
 
 type Jenis = "zat_aktif" | "eksipien";
 type Baris = { kunci: number; bahan: string | null; nama: string; persen: string; jenis: Jenis; mg?: string };
@@ -70,6 +73,7 @@ export function FormFormula() {
   const [sifat, setSifat] = useState<SifatProses>(SIFAT_AWAL);
   const [galat, setGalat] = useState<string | null>(null);
   const [pesanIsi, setPesanIsi] = useState<string[] | null>(null);
+  const [pesanTambah, setPesanTambah] = useState<string | null>(null);
 
   useEffect(() => {
     api.bahan().then((r) => setDaftar(r.bahan)).catch((e: Error) => setGalatMuat(e.message));
@@ -194,6 +198,25 @@ export function FormFormula() {
   const bolehLanjut = [true, zatOk, eksOk, true][langkah];
   const periksa = [...zat, ...eks].filter((b) => b.nama.trim());
   const cekPeriksa = cekKadarFormula(periksa.map((b) => ({ jenis: b.jenis, kode: b.bahan, persen: angka(b.persen) })));
+  const kelengkapan =
+    bentuk === "tablet"
+      ? cekKelengkapan(periksa.map((b) => ({ jenis: b.jenis, kode: b.bahan, nama: b.nama, kategori: b.bahan ? peta.get(b.bahan)?.kategori : null, persen: angka(b.persen) })))
+      : null;
+
+  /** Tambah eksipien dari cek kelengkapan: isi kadar lazimnya, lalu pengisi mengambil sisa agar total tetap 100 %. */
+  function tambahDariCek(kode: string) {
+    const b = peta.get(kode);
+    if (!b) return;
+    const saran = kadarLazim(kode)?.saran;
+    const daftarBaru = [...baris, baru("eksipien", b.kode, b.nama, saran == null ? "" : teksAngka(saran))];
+    const h = isiKadar(
+      daftarBaru.map((x) => ({ kunci: x.kunci, jenis: x.jenis, bahan: x.bahan, nama: x.nama, persen: angka(x.persen) })),
+      false,
+    );
+    setBaris(daftarBaru.map((x) => (h.persen.has(x.kunci) ? { ...x, persen: teksAngka(h.persen.get(x.kunci)!), mg: undefined } : x)));
+    const pengisi = h.pesan.find((p) => p.startsWith("Pengisi mengambil sisa"));
+    setPesanTambah(`${b.nama.split(" (")[0]} ditambahkan${saran == null ? "" : ` ${teksAngka(saran)} % (kadar lazim)`}.${pengisi ? ` ${pengisi}` : " Sesuaikan jumlahnya bila perlu."}`);
+  }
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-7">
@@ -411,6 +434,20 @@ export function FormFormula() {
                   onUbah={() => setLangkah(0)}
                 />
               </div>
+              {kelengkapan && (
+                <KartuKelengkapan
+                  hasil={kelengkapan}
+                  namaBahan={(k) => peta.get(k)?.nama.split(" (")[0]}
+                  sudahAda={(k) => baris.some((x) => x.bahan === k)}
+                  onTambah={tambahDariCek}
+                  className={kelengkapan.jumlahPerhatian ? "border-[#F3E2AE] bg-[#FFFBF0]" : "bg-card"}
+                />
+              )}
+              {pesanTambah && (
+                <p role="status" className="rounded-lg bg-secondary/60 px-3 py-2 text-sm text-secondary-foreground">
+                  {pesanTambah}
+                </p>
+              )}
               <div className="overflow-x-auto rounded-xl border">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/70 text-left text-muted-foreground">
@@ -433,7 +470,7 @@ export function FormFormula() {
                         <td className="px-4 py-2.5">
                           <Peran jenis={b.jenis} fungsi={b.bahan ? labelKategori(peta.get(b.bahan)?.kategori, b.bahan) : undefined} />
                         </td>
-                        <td className="px-4 py-2.5 text-right tabular-nums">{angka(b.persen) == null ? "–" : `${fmt(angka(b.persen)!)} %`}</td>
+                        <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">{angka(b.persen) == null ? "–" : `${fmt(angka(b.persen)!)} %`}</td>
                         {bentuk === "tablet" && (
                           <td className="px-4 py-2.5 text-right">
                             <KadarLazim cek={cekPeriksa[idx]} />
@@ -698,7 +735,7 @@ function DaftarBaris({
             <span className="text-xs font-medium text-[#8A5A00]">Saran awal, sesuaikan dengan formula.</span>
           </div>
           <p className="text-xs text-muted-foreground">
-            Kolom yang masih kosong diisi kadar lazim per fungsi (draf, menunggu verifikasi tim), kolom yang sudah terisi tidak diubah. Pengisi lalu mengambil sisa agar total
+            Kolom yang masih kosong diisi kadar lazim per fungsi{MODE_DEMO ? "" : " (draf, menunggu verifikasi tim)"}, kolom yang sudah terisi tidak diubah. Pengisi lalu mengambil sisa agar total
             100 %; bila ada lebih dari satu pengisi, sisanya dibagi menurut perbandingan (mis. laktosa : MCC = 2 : 1).
           </p>
           {pesanIsi && pesanIsi.length > 0 && (

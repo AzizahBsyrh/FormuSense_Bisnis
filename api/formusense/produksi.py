@@ -11,6 +11,7 @@ Hasilnya selalu berlabel "saran umum", bukan SOP produksi.
 
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel
@@ -174,6 +175,23 @@ def _semua_bahan(g: dict) -> list[dict]:
     return _urut_kecil_dulu([x for k in PERAN_LABEL if k not in ("tak_dikenal", "penyalut") for x in g[k]])
 
 
+def _poin_timbang(g: dict, bobot, batch, awal: list[str] | None = None) -> list[dict]:
+    """Sub-langkah penimbangan: kalimat pengantar lalu daftar bahan dengan jumlahnya (satu baris per bahan)."""
+    poin = [_sub(k) for k in (awal or [])]
+    bahan = _semua_bahan(g)
+    if bahan:
+        poin.append(_sub("Timbang setiap bahan dengan timbangan analitik di atas kertas timbang atau cawan, ambil dengan sendok tanduk atau spatula:",
+                         [_sebut(x, bobot, batch) for x in bahan]))
+    else:
+        poin.append(_sub("Timbang setiap bahan sesuai formula dengan timbangan analitik."))
+    return poin
+
+
+def _sub(teks: str, daftar: list[str] | None = None) -> dict:
+    """Sub-langkah tanpa judul (dirender a, b, c)."""
+    return {"judul": None, "teks": teks, "alat": None, "sampel": None, "syarat": None, "daftar": daftar}
+
+
 def _kalimat_timbang(g: dict, bobot, batch) -> str:
     bahan = _semua_bahan(g)
     if not bahan:
@@ -253,7 +271,7 @@ def _rencana_kempa_langsung(g: dict, bobot, batch) -> dict:
         {"judul": "Penghalusan dan pengayakan (pre-milling)",
          "rincian": _kalimat_giling(bobot, batch) + ", lalu ayak dengan ayakan agar ukuran partikel seragam. Ukuran partikel menentukan sifat kompresi campuran.",
          "bahan": [], "sumber": f"{B2} Subbab 6.2.3; {B1} Subbab 3.3.1"},
-        {"judul": "Penimbangan", "rincian": _kalimat_timbang(g, bobot, batch), "bahan": [], "sumber": f"{B1} Topik 1"},
+        {"judul": "Penimbangan", "rincian": _kalimat_timbang(g, bobot, batch), "poin": _poin_timbang(g, bobot, batch), "bahan": [], "sumber": f"{B1} Topik 1"},
         {"judul": "Pencampuran utama (pengenceran geometris)", "rincian": _kalimat_geometris(campur, bobot, batch),
          "bahan": [_baris(i, bobot, batch) for i in campur], "sumber": f"{B1} hlm. 17; {B2} Subbab 6.2.3"},
     ]
@@ -269,7 +287,7 @@ def _rencana_kempa_langsung(g: dict, bobot, batch) -> dict:
                         "rincian": f"Ayak {_daftar([_sebut(i, bobot, batch) for i in g['glidan']])} dengan ayakan halus untuk memecah gumpalan, lalu masukkan ke {wadah} dan {aduk}. Glidan memperbaiki aliran serbuk dari hopper ke cetakan.",
                         "bahan": [_baris(i, bobot, batch) for i in g["glidan"]], "sumber": f"{B2} Subbab 6.2.2"})
     langkah += _langkah_akhir(g, bobot, batch, wadah, uji_alir=True, wadah_mortir=not besar)
-    return {"langkah": langkah, "alat": _alat("kempa_langsung", besar)}
+    return {"langkah": _rapikan(langkah), "alat": _alat("kempa_langsung", besar)}
 
 
 def _rencana_granulasi_basah(g: dict, bobot, batch) -> dict:
@@ -303,6 +321,7 @@ def _rencana_granulasi_basah(g: dict, bobot, batch) -> dict:
     langkah = [
         {"judul": "Penghalusan dan penimbangan",
          "rincian": _kalimat_giling(bobot, batch, "Gerus bahan yang menggumpal atau kasar") + ". " + _kalimat_timbang(g, bobot, batch),
+         "poin": _poin_timbang(g, bobot, batch, [_kalimat_giling(bobot, batch, "Gerus bahan yang menggumpal atau kasar") + "."]),
          "bahan": [], "sumber": f"{B1} Topik 1 (hlm. 63)"},
         {"judul": "Pencampuran fase dalam", "rincian": fase_dalam.strip() or "Belum ada bahan fase dalam yang dikenali.",
          "bahan": [_baris(i, bobot, batch) for i in dalam] + [_baris(i, bobot, batch, 0.5, f"Bagian intragranular. {pecah}") for i in g["penghancur"]],
@@ -333,7 +352,7 @@ def _rencana_granulasi_basah(g: dict, bobot, batch) -> dict:
                         "rincian": f"Timbang granul yang diperoleh dengan timbangan analitik, lalu hitung ulang fase luar berdasarkan bobot granul itu. Masukkan granul ke dalam cube mixer, tambahkan {_daftar(luar_sebut)} satu per satu, lalu campur sekitar 10 menit.",
                         "bahan": luar, "sumber": f"{B1} Tabel 3.1 (hlm. 17), Topik 1 (hlm. 64)"})
     langkah += _langkah_akhir(g, bobot, batch, "granul di dalam cube mixer", uji_alir=False)
-    return {"langkah": langkah, "alat": _alat("granulasi_basah", _skala_besar(bobot, batch))}
+    return {"langkah": _rapikan(langkah), "alat": _alat("granulasi_basah", _skala_besar(bobot, batch))}
 
 
 def _rencana_granulasi_kering(g: dict, bobot, batch) -> dict:
@@ -343,6 +362,7 @@ def _rencana_granulasi_kering(g: dict, bobot, batch) -> dict:
     langkah = [
         {"judul": "Penghalusan, pengayakan, dan penimbangan",
          "rincian": _kalimat_giling(bobot, batch, "Gerus bahan yang menggumpal atau kasar") + ", lalu ayak dengan ayakan. " + _kalimat_timbang(g, bobot, batch),
+         "poin": _poin_timbang(g, bobot, batch, [_kalimat_giling(bobot, batch, "Gerus bahan yang menggumpal atau kasar") + ", lalu ayak dengan ayakan."]),
          "bahan": [], "sumber": f"{B1} Subbab 3.3.3"},
         {"judul": "Pencampuran sebelum kompaksi",
          "rincian": _kalimat_geometris(dalam, bobot, batch, hancur_dalam) + " Tahap ini tidak memakai cairan pengikat.",
@@ -362,42 +382,94 @@ def _rencana_granulasi_kering(g: dict, bobot, batch) -> dict:
                         "rincian": f"Masukkan granul ke dalam cube mixer, tambahkan {_daftar(luar_sebut)}, lalu campur sekitar 5 menit pada {RPM_MIXER} sampai homogen.",
                         "bahan": luar, "sumber": f"{B1} Subbab 3.3.3 (hlm. 18)"})
     langkah += _langkah_akhir(g, bobot, batch, "granul di dalam cube mixer", uji_alir=True)
-    return {"langkah": langkah, "alat": _alat("granulasi_kering", _skala_besar(bobot, batch))}
+    return {"langkah": _rapikan(langkah), "alat": _alat("granulasi_kering", _skala_besar(bobot, batch))}
 
 
 # Batas penyimpangan bobot tablet tidak bersalut (Farmakope Indonesia): (bobot maks mg, kolom A %, kolom B %).
 BATAS_BOBOT_FI = [(25, 15, 30), (150, 10, 20), (300, 7.5, 15), (float("inf"), 5, 10)]
 
 
-def _kalimat_evaluasi(g: dict, bobot) -> str:
-    """Evaluasi tablet jadi setelah semua tablet dicetak (berbeda dari kontrol selama proses). Saran umum."""
-    t = "Setelah semua tablet selesai dicetak, ambil sampel acak dari seluruh batch dan amati tampilan fisiknya (warna, permukaan, cacat seperti capping atau laminasi). "
+def _uji(judul: str, teks: str, alat: str | None = None, sampel: str | None = None, syarat: str | None = None) -> dict:
+    return {"judul": judul, "teks": teks, "alat": alat, "sampel": sampel, "syarat": syarat, "daftar": None}
+
+
+def _poin_evaluasi(g: dict, bobot) -> list[dict]:
+    """Evaluasi tablet jadi, satu poin per uji (alat, sampel, dan syarat dipisah agar mudah dipindai). Saran umum."""
+    poin = [_uji("Pemeriksaan fisik",
+                 "Setelah semua tablet selesai dicetak, ambil sampel acak dari seluruh batch. Amati warna, permukaan, dan cacat seperti capping atau laminasi.",
+                 sampel="Sampel acak dari awal, tengah, dan akhir pencetakan")]
     pz = [x["persen"] for x in g["zat_aktif"]]
-    kecil = any(p is not None and (p < 25 or (bobot and p * bobot / 100 < 25)) for p in pz)
-    if kecil:
-        t += ("Karena dosis zat aktif kurang dari 25 mg atau kurang dari 25% bobot tablet, lakukan uji keseragaman kandungan: tetapkan kadar 10 tablet satu per satu "
-              "dengan spektrofotometer UV-Vis atau HPLC dan hitung nilai penerimaan (USP bab 905). ")
+    if any(p is not None and (p < 25 or (bobot and p * bobot / 100 < 25)) for p in pz):
+        poin.append(_uji("Keseragaman kandungan",
+                         "Diperlukan karena dosis zat aktif kurang dari 25 mg atau kurang dari 25% bobot tablet. Tetapkan kadar tiap tablet satu per satu, lalu hitung nilai penerimaan.",
+                         "Spektrofotometer UV-Vis atau HPLC", "10 tablet", "Nilai penerimaan paling tinggi 15 (USP bab 905)"))
     if bobot:
         a, b = next((a, b) for batas, a, b in BATAS_BOBOT_FI if bobot <= batas)
-        t += (f"Untuk keseragaman bobot, timbang 20 tablet satu per satu dengan timbangan analitik; untuk bobot {_angka(bobot)} mg, tidak boleh lebih dari 2 tablet "
-              f"menyimpang lebih dari {_angka(a)}% dari bobot rata-rata, dan tidak satu pun menyimpang lebih dari {_angka(b)}% (Farmakope Indonesia). ")
+        syarat = (f"Untuk tablet {_angka(bobot)} mg: paling banyak 2 tablet menyimpang lebih dari {_angka(a)}% dari bobot rata-rata, "
+                  f"dan tidak satu pun menyimpang lebih dari {_angka(b)}% (Farmakope Indonesia)")
     else:
-        t += "Untuk keseragaman bobot, timbang 20 tablet satu per satu dengan timbangan analitik dan bandingkan penyimpangannya dengan tabel batas di Farmakope Indonesia. "
-    t += ("Ukur ketebalan dan diameter beberapa tablet dengan jangka sorong atau mikrometer, dan kekerasan sekitar 10 tablet dengan hardness tester. "
-          "Untuk kerapuhan, putar tablet bebas debu di friability tester 100 putaran (25 rpm, 4 menit); sampel sekitar 6,5 g untuk tablet dengan bobot sampai 650 mg atau 10 tablet untuk tablet lebih berat. "
-          "Kehilangan bobot umumnya tidak lebih dari 1% (USP bab 1216). "
-          "Untuk waktu hancur, pakai disintegration tester tipe keranjang (basket-rack assembly, FI/USP bab 701): masukkan 1 tablet ke tiap tabung dari 6 tabung keranjang, "
-          "celupkan ke dalam gelas piala 1 L berisi air (atau medium sesuai monografi) bersuhu 35–39 °C, lalu naik-turunkan keranjang 29–32 kali per menit. "
-          "Tablet tidak bersalut umumnya hancur dalam 15 menit (Farmakope Indonesia). ")
+        syarat = "Bandingkan penyimpangan dengan tabel batas di Farmakope Indonesia sesuai bobot tablet"
+    poin.append(_uji("Keseragaman bobot", "Timbang tablet satu per satu, hitung bobot rata-rata dan penyimpangan tiap tablet.",
+                     "Timbangan analitik", "20 tablet", syarat))
+    poin.append(_uji("Ketebalan dan diameter", "Ukur ketebalan dan diameter tiap tablet.", "Jangka sorong atau mikrometer", "Sekitar 10 tablet",
+                     "Seragam dan sesuai spesifikasi formula"))
+    poin.append(_uji("Kekerasan", "Ukur gaya yang dibutuhkan untuk memecah tablet.", "Hardness tester", "Sekitar 10 tablet",
+                     "Sesuai target formula (target praktikum di modul 70–120 N)"))
+    if bobot and bobot <= 650:
+        n = -(-6500 // int(bobot))
+        sampel = f"Tablet seberat total sekitar 6,5 g (kira-kira {n} tablet)"
+    elif bobot:
+        sampel = "10 tablet"
+    else:
+        sampel = "Sekitar 6,5 g tablet (bobot tablet sampai 650 mg) atau 10 tablet (lebih berat)"
+    poin.append(_uji("Kerapuhan", "Bersihkan debu tablet dan timbang. Putar 100 putaran (25 rpm, 4 menit), bersihkan lagi, lalu timbang ulang.",
+                     "Friability tester", sampel, "Kehilangan bobot paling banyak 1% (USP bab 1216)"))
+    poin.append(_uji("Waktu hancur",
+                     "Masukkan 1 tablet ke tiap tabung keranjang. Celupkan ke dalam gelas piala 1 L berisi air (atau medium sesuai monografi) bersuhu 35–39 °C, lalu naik-turunkan keranjang 29–32 kali per menit.",
+                     "Disintegration tester tipe keranjang (basket-rack assembly, FI/USP bab 701)", "6 tablet",
+                     "Tablet tidak bersalut umumnya hancur dalam 15 menit (Farmakope Indonesia)"))
     if g["zat_aktif"]:
-        t += ("Untuk disolusi, pakai dissolution tester (FI/USP bab 711) dengan Alat 1 tipe keranjang (umumnya 100 rpm) atau Alat 2 tipe dayung (umumnya 50 atau 75 rpm), "
-              "berisi 900 mL medium bersuhu 36,5–37,5 °C (misalnya HCl 0,1 N atau dapar fosfat pH 6,8). Uji 6 tablet, ambil cuplikan pada waktu yang ditentukan, "
-              "lalu ukur kadar terlarut dengan spektrofotometer UV-Vis atau HPLC. Alat, medium, kecepatan, waktu, dan nilai Q mengikuti monografi zat aktif. ")
-        t += ("Untuk penetapan kadar, ikuti monografi zat aktif dalam Farmakope Indonesia atau USP: umumnya timbang dan serbukkan 20 tablet dengan mortir dan stamper, "
-              "timbang serbuk setara satu dosis dengan timbangan analitik, larutkan dalam pelarut sesuai monografi di labu ukur, saring, lalu ukur dengan HPLC atau spektrofotometer UV-Vis "
-              "terhadap baku pembanding. Kadar harus masuk rentang monografi (sering 90–110% dari jumlah yang tertera). ")
-    return t + "Jumlah sampel dan kriteria di atas adalah saran umum. Selalu ikuti edisi farmakope dan modul praktikum yang berlaku."
+        poin.append(_uji("Disolusi",
+                         "Isi bejana dengan 900 mL medium bersuhu 36,5–37,5 °C (misalnya HCl 0,1 N atau dapar fosfat pH 6,8). Ambil cuplikan pada waktu yang ditentukan, lalu ukur kadar terlarut.",
+                         "Dissolution tester Alat 1 tipe keranjang (umumnya 100 rpm) atau Alat 2 tipe dayung (umumnya 50 atau 75 rpm), FI/USP bab 711; spektrofotometer UV-Vis atau HPLC",
+                         "6 tablet", "Medium, kecepatan, waktu, dan nilai Q mengikuti monografi zat aktif"))
+        poin.append(_uji("Penetapan kadar",
+                         "Ikuti monografi zat aktif dalam Farmakope Indonesia atau USP. Umumnya: serbukkan tablet dengan mortir dan stamper, timbang serbuk setara satu dosis, larutkan dalam pelarut sesuai monografi di labu ukur, saring, lalu ukur terhadap baku pembanding.",
+                         "HPLC atau spektrofotometer UV-Vis, timbangan analitik, labu ukur, dan baku pembanding", "20 tablet diserbukkan",
+                         "Dalam rentang monografi (sering 90–110% dari jumlah yang tertera)"))
+    poin.append(_uji("Catatan", "Jumlah sampel dan kriteria di atas adalah saran umum. Selalu ikuti edisi farmakope dan modul praktikum yang berlaku."))
+    return poin
 
+
+def _teks_poin(poin: list[dict]) -> str:
+    """Versi satu paragraf dari daftar poin (untuk pencarian dan klien lama)."""
+    bagian = []
+    for x in poin:
+        t = f"{x['judul']}: {x['teks']}" if x.get("judul") else x["teks"]
+        for k, label in (("alat", "Alat"), ("sampel", "Sampel"), ("syarat", "Syarat")):
+            if x.get(k):
+                t += f" {label}: {x[k]}."
+        bagian.append(t)
+    return " ".join(bagian)
+
+
+# Langkah dengan paragraf lebih panjang dari ini dipecah menjadi sub-langkah per kalimat agar tidak padat dibaca.
+BATAS_PARAGRAF = 200
+
+
+def _pecah_kalimat(teks: str) -> list[str]:
+    # Pisah di titik yang diikuti huruf kapital; "hlm. 17" tidak terpecah karena diikuti angka.
+    return [k.strip() for k in re.split(r"(?<=\.)\s+(?=[A-Z])", teks) if k.strip()]
+
+
+def _rapikan(langkah: list[dict]) -> list[dict]:
+    """Tambahkan 'poin' (sub-langkah) untuk langkah yang paragrafnya panjang. 'rincian' tetap utuh."""
+    for l in langkah:
+        if "poin" not in l and len(l["rincian"]) > BATAS_PARAGRAF:
+            kalimat = _pecah_kalimat(l["rincian"])
+            if len(kalimat) > 1:
+                l["poin"] = [_sub(k) for k in kalimat]
+    return langkah
 
 
 def _langkah_akhir(g: dict, bobot, batch, massa: str, uji_alir: bool, wadah_mortir: bool = False) -> list[dict]:
@@ -421,7 +493,8 @@ def _langkah_akhir(g: dict, bobot, batch, massa: str, uji_alir: bool, wadah_mort
              "Atur tekanan kompresi sambil mengecek kekerasan beberapa tablet dengan hardness tester sebagai kontrol selama proses (target praktikum di modul 70–120 N). "
              "Setelah sesuai, isi hopper dengan seluruh massa cetak dan cetak sampai habis. Catat semua hasil pada lembar kerja.")
     akhir.append({"judul": "Pencetakan tablet", "rincian": cetak, "bahan": [], "sumber": f"{B1} Topik 1 (hlm. 64)"})
-    akhir.append({"judul": "Evaluasi tablet jadi", "rincian": _kalimat_evaluasi(g, bobot), "bahan": [],
+    evaluasi = _poin_evaluasi(g, bobot)
+    akhir.append({"judul": "Evaluasi tablet jadi", "rincian": _teks_poin(evaluasi), "poin": evaluasi, "bahan": [],
                   "sumber": f"{B2} Subbab 6.3; Farmakope Indonesia; USP bab 905, 1216, 701, dan 711"})
     return akhir
 

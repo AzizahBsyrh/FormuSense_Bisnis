@@ -32,7 +32,8 @@ export const CONTOH_DEMO: {
     proses: { tahan_panas: "tidak_tahu", tahan_lembap: "tidak", sifat_alir: "tidak_tahu" },
     item: [
       { bahan: "asetosal", nama: "Asetosal (asam asetilsalisilat)", persen: 40, jenis: "zat_aktif" },
-      { bahan: "laktosa_monohidrat", nama: "Laktosa monohidrat", persen: 35, jenis: "eksipien" },
+      { bahan: "laktosa_monohidrat", nama: "Laktosa monohidrat", persen: 32, jenis: "eksipien" },
+      { bahan: "povidon", nama: "Povidon (PVP K30)", persen: 3, jenis: "eksipien" },
       { bahan: "amilum_jagung", nama: "Amilum jagung", persen: 18.9, jenis: "eksipien" },
       { bahan: "talk", nama: "Talk", persen: 5, jenis: "eksipien" },
       { bahan: "magnesium_stearat", nama: "Magnesium stearat", persen: 1, jenis: "eksipien" },

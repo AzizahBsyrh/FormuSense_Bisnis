@@ -3,7 +3,7 @@
 import { BookOpen, CircleAlert, Factory, ListOrdered, Wrench } from "lucide-react";
 import { useState } from "react";
 import { fmtBobot } from "@/lib/satuan";
-import type { MetodeProduksi, RencanaProduksi } from "@/lib/tipe";
+import type { MetodeProduksi, PoinLangkah, RencanaProduksi } from "@/lib/tipe";
 import { cn } from "@/lib/utils";
 
 const URUTAN_METODE: MetodeProduksi[] = ["kempa_langsung", "granulasi_basah", "granulasi_kering"];
@@ -98,7 +98,7 @@ export function BagianProduksi({ produksi }: { produksi: RencanaProduksi }) {
               <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-bold text-primary">{i + 1}</span>
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <p className="font-medium">{l.judul}</p>
-                <p className="text-sm leading-relaxed">{l.rincian}</p>
+                {l.poin && l.poin.length > 0 ? <IsiPoin poin={l.poin} /> : <p className="text-sm leading-relaxed">{l.rincian}</p>}
                 {l.bahan.length > 0 && (
                   <div className="overflow-x-auto rounded-lg border">
                     <table className="w-full text-sm">
@@ -179,5 +179,60 @@ export function BagianProduksi({ produksi }: { produksi: RencanaProduksi }) {
         </ul>
       </div>
     </section>
+  );
+}
+
+/** Sub-langkah (a, b, c) atau daftar uji berjudul dengan alat, sampel, dan syarat yang dipisah agar mudah dipindai. */
+function IsiPoin({ poin }: { poin: PoinLangkah[] }) {
+  const berjudul = poin.some((p) => p.judul);
+  if (!berjudul) {
+    // Satu sub-langkah saja: tanpa huruf a.
+    const tunggal = poin.length === 1;
+    return (
+      <ol className={cn("flex flex-col gap-1.5 text-sm leading-relaxed marker:text-muted-foreground", tunggal ? "list-none" : "list-[lower-alpha] pl-5")}>
+        {poin.map((p, i) => (
+          <li key={i} className={tunggal ? "" : "pl-1"}>
+            {p.teks}
+            {p.daftar && p.daftar.length > 0 && (
+              <ul className="mt-1 flex list-disc flex-col gap-0.5 pl-5">
+                {p.daftar.map((d) => (
+                  <li key={d}>{d}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ol>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      {poin.map((p, i) => {
+        const rinci = (
+          [
+            ["Alat", p.alat],
+            ["Sampel", p.sampel],
+            ["Syarat", p.syarat],
+          ] as const
+        ).filter(([, v]) => v);
+        const catatan = rinci.length === 0;
+        return (
+          <div key={i} className={cn("flex flex-col gap-1.5 rounded-lg border p-3 text-sm", catatan ? "bg-muted/50" : "bg-card")}>
+            {p.judul && <p className="font-semibold">{p.judul}</p>}
+            <p className="leading-relaxed text-muted-foreground">{p.teks}</p>
+            {rinci.length > 0 && (
+              <dl className="mt-0.5 grid grid-cols-[4rem_1fr] gap-x-3 gap-y-1 border-t pt-2">
+                {rinci.map(([k, v]) => (
+                  <div key={k} className="contents">
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
 }

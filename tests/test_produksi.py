@@ -172,13 +172,32 @@ def test_kontrol_proses_dan_evaluasi_tablet_jadi(basis):
         judul = [l["judul"] for l in r["langkah"]]
         assert judul[-1] == "Evaluasi tablet jadi" and judul[-2] == "Pencetakan tablet"
         assert "kontrol selama proses" in r["langkah"][-2]["rincian"]
-    ev = p["rencana"]["kempa_langsung"]["langkah"][-1]["rincian"]
-    # 200 mg -> kolom A 7,5%, kolom B 15%; amlodipin 5% -> keseragaman kandungan
-    assert "7,5%" in ev and "15%" in ev and "keseragaman kandungan" in ev
-    assert "friability tester" in ev and "disintegration tester tipe keranjang" in ev and "saran umum" in ev
-    assert "dissolution tester" in ev and "Alat 2 tipe dayung" in ev and "penetapan kadar" in ev and "baku pembanding" in ev
-    alat = {a["nama"] for a in p["rencana"]["kempa_langsung"]["alat"]}
-    assert any(a.startswith("Disintegration tester") for a in alat) and any(a.startswith("Dissolution tester") for a in alat)
+    langkah_ev = p["rencana"]["kempa_langsung"]["langkah"][-1]
+    uji = {x["judul"]: x for x in langkah_ev["poin"]}
+    assert list(uji)[:3] == ["Pemeriksaan fisik", "Keseragaman kandungan", "Keseragaman bobot"]  # amlodipin 5% -> kandungan
+    # 200 mg -> kolom A 7,5%, kolom B 15%
+    assert "7,5%" in uji["Keseragaman bobot"]["syarat"] and "15%" in uji["Keseragaman bobot"]["syarat"]
+    assert uji["Keseragaman bobot"]["sampel"] == "20 tablet" and uji["Keseragaman bobot"]["alat"] == "Timbangan analitik"
+    assert uji["Kerapuhan"]["alat"] == "Friability tester" and "33 tablet" in uji["Kerapuhan"]["sampel"]
+    assert uji["Waktu hancur"]["alat"].startswith("Disintegration tester tipe keranjang") and uji["Waktu hancur"]["sampel"] == "6 tablet"
+    assert "Alat 2 tipe dayung" in uji["Disolusi"]["alat"] and "baku pembanding" in uji["Penetapan kadar"]["alat"]
+    assert "saran umum" in uji["Catatan"]["teks"]
+    # versi paragraf tetap ada untuk klien lama
+    assert "Syarat:" in langkah_ev["rincian"]
+    # teks pendek per poin, tidak lagi satu paragraf panjang
+    assert all(len(x["teks"]) < 300 for x in langkah_ev["poin"])
+
+
+def test_paragraf_panjang_dipecah_jadi_sub_langkah(basis):
+    p = skrining(basis, formula(), True)["produksi"]
+    for r in p["rencana"].values():
+        for l in r["langkah"]:
+            if len(l["rincian"]) > 200:
+                assert l.get("poin"), l["judul"]
+    utama = next(l for l in p["rencana"]["kempa_langsung"]["langkah"] if l["judul"].startswith("Pencampuran utama"))
+    assert utama["poin"][0]["teks"].startswith("Masukkan ") and len(utama["poin"]) >= 3
+    pengeringan = next(l for l in p["rencana"]["granulasi_basah"]["langkah"] if l["judul"] == "Pengeringan")
+    assert any("(hlm. 17)" in x["teks"] for x in pengeringan["poin"])  # "hlm." tidak memecah kalimat
 
 
 def test_tanpa_simbol_rujukan(basis):

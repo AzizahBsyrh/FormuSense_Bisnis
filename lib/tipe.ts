@@ -74,7 +74,17 @@ export type BahanLangkah = {
 };
 
 /** `rincian` menyebut bahan, jumlah, wadah, dan alat secara langsung. */
-export type LangkahProduksi = { judul: string; rincian: string; bahan: BahanLangkah[]; sumber: string };
+/** Sub-poin langkah. Tanpa judul = sub-langkah (a, b, c); dengan judul = satu uji (alat, sampel, syarat). */
+export type PoinLangkah = {
+  judul: string | null;
+  teks: string;
+  alat: string | null;
+  sampel: string | null;
+  syarat: string | null;
+  daftar?: string[] | null;
+};
+/** `poin` tidak ada pada hasil lama; bila ada, tampilkan poin sebagai pengganti paragraf `rincian`. */
+export type LangkahProduksi = { judul: string; rincian: string; poin?: PoinLangkah[]; bahan: BahanLangkah[]; sumber: string };
 export type AlatProduksi = { nama: string; fungsi: string; tahap: string };
 
 export type RencanaProduksi =

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ChevronRight, CircleAlert, Factory, FlaskConical, HelpCircle, Leaf, Lightbulb, ListChecks, Pencil, Replace, TestTube } from "lucide-react";
+import { BookOpen, ChevronRight, CircleAlert, ClipboardCheck, Factory, FlaskConical, HelpCircle, Leaf, Lightbulb, ListChecks, Pencil, Replace, TestTube } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -12,10 +12,13 @@ import { TombolPdf } from "@/components/tombol-pdf";
 import { BagianProduksi } from "@/components/rencana-produksi";
 import { api } from "@/lib/api";
 import { cekKadarFormula } from "@/lib/kadar-lazim";
+import { cekKelengkapan } from "@/lib/kelengkapan";
+import { KartuKelengkapan } from "@/components/kelengkapan";
 import { ambil } from "@/lib/penyimpanan";
 import { labelKategori, labelSediaan, type ItemHalal, type Pasangan, type PenandaHalal, type Rekaman, type Status } from "@/lib/tipe";
 import { bobotPerBatch, bobotPerSatuan, fmtBobot, infoSatuan, teksUkuran } from "@/lib/satuan";
 import { cn } from "@/lib/utils";
+import { MODE_DEMO, versiData } from "@/lib/demo";
 
 const kunci = (a: string, b: string) => `${a}\u0000${b}`;
 const pct = (n: number | null) => (n == null ? "–" : `${n.toLocaleString("id-ID", { maximumFractionDigits: 2 })} %`);
@@ -55,6 +58,7 @@ export default function HalamanHasil() {
 
   const item = hasil.item;
   const cekItem = rek.bentuk_sediaan === "tablet" ? cekKadarFormula(item) : null;
+  const kelengkapan = rek.bentuk_sediaan === "tablet" ? cekKelengkapan(item) : null;
   const terpilih = pilihan ?? hasil.pasangan[0];
   const perhatian = hasil.pasangan.filter((p) => p.status !== "hijau");
   const tampil = saring ? hasil.pasangan.filter((p) => p.status === saring) : perhatian;
@@ -70,7 +74,7 @@ export default function HalamanHasil() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-muted-foreground">
-            Hasil skrining · {tanggal} · versi data {hasil.versi_data}
+            Hasil skrining · {tanggal} · versi data {versiData(hasil.versi_data)}
           </p>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             {rek.nama} <span className="text-lg font-medium text-muted-foreground">versi {rek.versi}</span>
@@ -116,7 +120,7 @@ export default function HalamanHasil() {
 
       <div className="flex flex-col gap-1 rounded-2xl border border-primary/20 bg-secondary/50 p-4">
         <p className="font-medium">{hasil.ringkasan}</p>
-        {hasil.mode_draf && <p className="text-sm text-muted-foreground">Catatan: sebagian bukti masih draf yang belum ditinjau kurator dan diberi tanda “Draf”.</p>}
+        {hasil.mode_draf && !MODE_DEMO && <p className="text-sm text-muted-foreground">Catatan: sebagian bukti masih draf yang belum ditinjau kurator dan diberi tanda “Draf”.</p>}
         {hasil.halal && (
           <p className="flex flex-wrap items-center gap-2 text-sm">
             <Leaf className="size-4 text-[#0F5E50]" aria-hidden />
@@ -124,6 +128,17 @@ export default function HalamanHasil() {
             <a href="#halal" className="font-medium text-primary hover:underline">
               Lihat titik kritis halal
             </a>
+          </p>
+        )}
+        {kelengkapan && (
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <ClipboardCheck className={cn("size-4", kelengkapan.jumlahPerhatian ? "text-[#8A5A00]" : "text-hijau")} aria-hidden />
+            <span>{kelengkapan.ringkasan}</span>
+            {kelengkapan.jumlahPerhatian > 0 && (
+              <a href="#kelengkapan" className="font-medium text-primary hover:underline">
+                Lihat rinciannya
+              </a>
+            )}
           </p>
         )}
         {hasil.produksi?.tersedia && (
@@ -293,6 +308,12 @@ export default function HalamanHasil() {
             </section>
           </div>
 
+          {kelengkapan && (
+            <div id="kelengkapan" className="scroll-mt-4">
+              <KartuKelengkapan hasil={kelengkapan} className="rounded-2xl bg-card p-5" />
+            </div>
+          )}
+
           {hasil.halal && <BagianHalal halal={hasil.halal} />}
 
           {hasil.produksi ? (
@@ -364,10 +385,10 @@ function Detail({ p, rek }: { p: Pasangan; rek: Rekaman }) {
                       <a className="rounded-full bg-secondary px-2 py-0.5 text-primary hover:underline" href={`https://doi.org/${s.doi}`} target="_blank" rel="noreferrer">
                         DOI {s.doi}
                       </a>
-                    ) : (
+                    ) : MODE_DEMO ? null : (
                       <span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">DOI belum diisi</span>
                     )}
-                    {s.status_tinjauan === "belum_ditinjau" && <span className="rounded-full bg-kuning/30 px-2 py-0.5 text-[#6B4E00]">Draf, belum ditinjau</span>}
+                    {!MODE_DEMO && s.status_tinjauan === "belum_ditinjau" && <span className="rounded-full bg-kuning/30 px-2 py-0.5 text-[#6B4E00]">Draf, belum ditinjau</span>}
                   </div>
                   {s.kondisi_uji && <div className="mt-1 text-xs text-muted-foreground">Kondisi uji: {s.kondisi_uji}</div>}
                 </li>
@@ -470,7 +491,7 @@ function BagianHalal({ halal }: { halal: PenandaHalal }) {
 
       <div className="rounded-xl bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
         <p>{halal.catatan}</p>
-        {halal.draf && <p className="mt-1 font-medium text-[#6B4E00]">{halal.catatan_draf}</p>}
+        {halal.draf && !MODE_DEMO && <p className="mt-1 font-medium text-[#6B4E00]">{halal.catatan_draf}</p>}
       </div>
     </section>
   );
@@ -483,7 +504,7 @@ function KartuHalal({ h }: { h: ItemHalal }) {
         <span className="font-semibold">{h.nama}</span>
         {h.kategori && <span className="text-xs text-muted-foreground">{labelKategori(h.kategori, h.kode).toLowerCase()}</span>}
         <LencanaHalal status={h.status} />
-        {h.draf && <span className="rounded-full bg-kuning/30 px-2 py-0.5 text-xs text-[#6B4E00]">Draf, belum diverifikasi</span>}
+        {h.draf && !MODE_DEMO && <span className="rounded-full bg-kuning/30 px-2 py-0.5 text-xs text-[#6B4E00]">Draf, belum diverifikasi</span>}
       </div>
       {h.catatan && <p className="text-muted-foreground">{h.catatan}</p>}
       <p>{h.saran}</p>
