@@ -9,6 +9,11 @@ import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/logo";
 import { supabase, supabaseAktif } from "@/lib/supabase";
 
+/** Halaman tujuan setelah masuk: halaman yang diminta sebelumnya (hanya jalur di situs ini), selain itu beranda. */
+function tujuanAman(lanjut: string | null): string {
+  return lanjut && lanjut.startsWith("/") && !lanjut.startsWith("//") && !lanjut.startsWith("/\\") ? lanjut : "/";
+}
+
 export function FormAuth({ jenis }: { jenis: "masuk" | "daftar" }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -31,22 +36,27 @@ export function FormAuth({ jenis }: { jenis: "masuk" | "daftar" }) {
     const sb = supabase();
     if (jenis === "masuk") {
       const { error } = await sb.auth.signInWithPassword({ email, password: sandi });
-      setProses(false);
-      if (error) return setGalat("Email atau kata sandi salah.");
-      router.push(params.get("lanjut") || "/riwayat");
-      router.refresh();
+      if (error) {
+        setProses(false);
+        return setGalat("Email atau kata sandi salah.");
+      }
+      // Tombol tetap "Memproses…" sampai halaman tujuan terbuka. Cukup satu navigasi:
+      // push lalu refresh membuat server dimintai dua kali dan perpindahan halaman tertunda.
+      router.replace(tujuanAman(params.get("lanjut")));
     } else {
       const { data, error } = await sb.auth.signUp({
         email,
         password: sandi,
         options: { data: { nama }, emailRedirectTo: `${window.location.origin}/masuk` },
       });
-      setProses(false);
-      if (error) return setGalat(error.message);
+      if (error) {
+        setProses(false);
+        return setGalat(error.message);
+      }
       if (data.session) {
-        router.push("/formula/baru");
-        router.refresh();
+        router.replace("/formula/baru");
       } else {
+        setProses(false);
         setInfo("Akun dibuat. Buka email Anda dan klik tautan konfirmasi, lalu masuk.");
       }
     }

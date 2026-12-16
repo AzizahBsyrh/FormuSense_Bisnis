@@ -32,6 +32,13 @@ export async function proxy(request: NextRequest) {
     tujuan.searchParams.set("lanjut", jalur);
     return NextResponse.redirect(tujuan);
   }
+  // Yang sudah masuk tidak perlu melihat halaman masuk/daftar lagi.
+  if (data.user && (jalur === "/masuk" || jalur === "/daftar")) {
+    const tujuan = request.nextUrl.clone();
+    tujuan.pathname = "/";
+    tujuan.search = "";
+    return NextResponse.redirect(tujuan);
+  }
   return response;
 }
 
