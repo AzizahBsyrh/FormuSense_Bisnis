@@ -1,6 +1,7 @@
 import { Document, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { Rekaman, Status, StatusHalal } from "@/lib/tipe";
 import { labelKategori, labelSediaan } from "@/lib/tipe";
+import { cekKadarFormula } from "@/lib/kadar-lazim";
 import { bobotPerBatch, bobotPerSatuan, fmtBobot, infoSatuan, teksUkuran } from "@/lib/satuan";
 
 const WARNA: Record<Status, { bg: string; fg: string }> = {
@@ -41,6 +42,7 @@ export function LaporanPdf({ rek }: { rek: Rekaman }) {
   const jumlahBatch = rek.formula.jumlah_batch ?? h.jumlah_batch ?? null;
   const { satuan } = infoSatuan(rek.bentuk_sediaan);
   const ukuran = teksUkuran(rek.bentuk_sediaan, bobotMg, jumlahBatch);
+  const cekItem = rek.bentuk_sediaan === "tablet" ? cekKadarFormula(h.item) : null;
   const perhatian = h.pasangan.filter((p) => p.status !== "hijau");
   const prod = h.produksi?.tersedia ? h.produksi : null;
   const rencana = prod ? prod.rencana[prod.saran.metode] : null;
@@ -88,6 +90,7 @@ export function LaporanPdf({ rek }: { rek: Rekaman }) {
           <Text style={{ flex: 1 }}>Bahan</Text>
           <Text style={{ width: 90 }}>Peran</Text>
           <Text style={{ width: 50, textAlign: "right" }}>% b/b</Text>
+          {cekItem ? <Text style={{ width: 62, textAlign: "right" }}>Kadar lazim</Text> : null}
           {bobotMg ? <Text style={{ width: 70, textAlign: "right" }}>mg/{satuan}</Text> : null}
           {bobotMg && jumlahBatch ? <Text style={{ width: 70, textAlign: "right" }}>Per batch</Text> : null}
         </View>
@@ -102,6 +105,14 @@ export function LaporanPdf({ rek }: { rek: Rekaman }) {
             </Text>
             <Text style={{ width: 90, color: "#556274" }}>{it.jenis === "zat_aktif" ? "Zat aktif" : labelKategori(it.kategori, it.kode) || "-"}</Text>
             <Text style={{ width: 50, textAlign: "right" }}>{it.persen == null ? "-" : `${it.persen.toLocaleString("id-ID")}%`}</Text>
+            {cekItem ? (
+              <Text style={{ width: 62, textAlign: "right", color: "#556274" }}>
+                {cekItem[i].teks.replace(" %", "%")}
+                {cekItem[i].status === "rendah" || cekItem[i].status === "tinggi" ? (
+                  <Text style={{ color: "#8A5A00", fontFamily: "Helvetica-Bold" }}>{cekItem[i].status === "rendah" ? "\n(di bawah)" : "\n(di atas)"}</Text>
+                ) : null}
+              </Text>
+            ) : null}
             {bobotMg ? (
               <Text style={{ width: 70, textAlign: "right" }}>{it.persen == null ? "-" : fmtBobot(bobotPerSatuan(it.persen, bobotMg)!)}</Text>
             ) : null}
@@ -110,6 +121,12 @@ export function LaporanPdf({ rek }: { rek: Rekaman }) {
             ) : null}
           </View>
         ))}
+
+        {cekItem ? (
+          <Text style={[s.abu, { marginTop: 3 }]}>
+            Kadar lazim eksipien tablet menurut Handbook of Pharmaceutical Excipients ed. 6 (draf, belum diverifikasi tim). “Sisa” = pengisi yang melengkapi 100%. Zat aktif mengikuti dosis.
+          </Text>
+        ) : null}
 
         <Text style={s.h2}>2. Temuan yang perlu perhatian</Text>
         {perhatian.length === 0 && <Text>Tidak ditemukan indikasi risiko pada sumber yang tersedia.</Text>}

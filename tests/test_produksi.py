@@ -145,3 +145,86 @@ def test_prosedur_tanpa_bobot_pakai_persen(basis):
     p = skrining(basis, formula(bobot_satuan_mg=None, jumlah_batch=None), True)["produksi"]
     utama = next(l["rincian"] for l in p["rencana"]["kempa_langsung"]["langkah"] if l["judul"].startswith("Pencampuran utama"))
     assert "amlodipin besilat (5% b/b)" in utama
+
+
+def test_tanpa_peringatan_grade_kempa_langsung(basis):
+    # Peringatan "grade khusus kempa langsung" dihapus atas permintaan tim (16 Des 2026).
+    p = skrining(basis, formula(), True)["produksi"]
+    assert not any("grade khusus" in x for x in p["rencana"]["kempa_langsung"]["peringatan"])
+
+
+def test_pemeriksaan_massa_cetak_terpisah(basis):
+    p = skrining(basis, formula(), True)["produksi"]
+    for m in ("kempa_langsung", "granulasi_kering"):
+        langkah = p["rencana"][m]["langkah"]
+        judul = [l["judul"] for l in langkah]
+        i = judul.index("Pemeriksaan massa cetak")
+        assert judul[i + 1] == "Pencetakan tablet"
+        assert "corong uji alir" in langkah[i]["rincian"] and "corong uji alir" not in langkah[i + 1]["rincian"]
+        assert langkah[i + 1]["rincian"].startswith("Pasang punch")
+    # granulasi basah sudah memeriksa sifat alir di langkah evaluasi granul
+    assert "Pemeriksaan massa cetak" not in [l["judul"] for l in p["rencana"]["granulasi_basah"]["langkah"]]
+
+
+def test_kontrol_proses_dan_evaluasi_tablet_jadi(basis):
+    p = skrining(basis, formula(), True)["produksi"]
+    for m, r in p["rencana"].items():
+        judul = [l["judul"] for l in r["langkah"]]
+        assert judul[-1] == "Evaluasi tablet jadi" and judul[-2] == "Pencetakan tablet"
+        assert "kontrol selama proses" in r["langkah"][-2]["rincian"]
+    ev = p["rencana"]["kempa_langsung"]["langkah"][-1]["rincian"]
+    # 200 mg -> kolom A 7,5%, kolom B 15%; amlodipin 5% -> keseragaman kandungan
+    assert "7,5%" in ev and "15%" in ev and "keseragaman kandungan" in ev
+    assert "friability tester" in ev and "disintegration tester tipe keranjang" in ev and "saran umum" in ev
+    assert "dissolution tester" in ev and "Alat 2 tipe dayung" in ev and "penetapan kadar" in ev and "baku pembanding" in ev
+    alat = {a["nama"] for a in p["rencana"]["kempa_langsung"]["alat"]}
+    assert any(a.startswith("Disintegration tester") for a in alat) and any(a.startswith("Dissolution tester") for a in alat)
+
+
+def test_tanpa_simbol_rujukan(basis):
+    # Pengguna umum tidak paham simbol seperti §, <701>, ≤, ±: tulis dengan kata (permintaan tim, 16 Des 2026).
+    import json
+    teks = json.dumps(skrining(basis, formula(), True)["produksi"], ensure_ascii=False)
+    for simbol in ("§", "≤", "≥", "±", "USP <"):
+        assert simbol not in teks, simbol
+    assert "Subbab 6.3" in teks
+
+
+def test_alat_pencampur_ikut_besar_batch(basis):
+    """Batch kecil (<= 200 g) memakai mortir; batch besar langsung cube mixer, tanpa menyebut mortir (masukan pengguna, 16 Des 2026)."""
+    def langkah(**kw):
+        return {l["judul"]: l["rincian"] for l in skrining(basis, formula(**kw), True)["produksi"]["rencana"]["kempa_langsung"]["langkah"]}
+
+    kecil = langkah()  # 200 mg x 500 = 100 g
+    assert "mortir" in kecil["Pencampuran utama (pengenceran geometris)"] and "cube mixer" not in kecil["Pencampuran utama (pengenceran geometris)"]
+    assert "mortir" in kecil["Penambahan penghancur"]
+
+    besar = langkah(jumlah_batch=10000)  # 2.000 g
+    teks_besar = " ".join(besar.values())
+    utama = besar["Pencampuran utama (pengenceran geometris)"]
+    assert "cube mixer" in utama and "mortir" not in utama and "2.000 g" in utama
+    assert "mesin penggiling" in besar["Penghalusan dan pengayakan (pre-milling)"]
+    assert "V-mixer" not in teks_besar and "Untuk batch besar" not in teks_besar
+    # penetapan kadar tetap menggerus 20 tablet di mortir; selain itu tidak ada mortir
+    assert teks_besar.count("mortir") == 1
+
+    p = skrining(basis, formula(jumlah_batch=10000), True)["produksi"]["rencana"]
+    assert "Mixer granulator" in {a["nama"] for a in p["granulasi_basah"]["alat"]}
+    assert "Mortir dan stamper" not in {a["nama"] for a in p["kempa_langsung"]["alat"]}
+
+
+def test_durasi_aduk_di_tiap_pencampuran(basis):
+    def rencana(**kw):
+        return skrining(basis, formula(**kw), True)["produksi"]["rencana"]
+
+    for r in (rencana(), rencana(jumlah_batch=10000)):
+        for m, isi in r.items():
+            for l in isi["langkah"]:
+                if l["judul"].startswith(("Pencampuran", "Penambahan")):
+                    assert "menit" in l["rincian"], f"{m}: {l['judul']}"
+    kecil = {l["judul"]: l["rincian"] for l in rencana()["kempa_langsung"]["langkah"]}
+    assert "1–2 menit" in kecil["Pencampuran utama (pengenceran geometris)"]
+    assert "sekitar 1 menit" in kecil["Penambahan lubricant (paling akhir)"]
+    besar = {l["judul"]: l["rincian"] for l in rencana(jumlah_batch=10000)["kempa_langsung"]["langkah"]}
+    assert "10–15 menit pada 20–25 rpm" in besar["Pencampuran utama (pengenceran geometris)"]
+    assert "2–5 menit" in besar["Penambahan lubricant (paling akhir)"]

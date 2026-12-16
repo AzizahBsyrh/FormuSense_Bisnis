@@ -11,7 +11,8 @@ import { LencanaHalal } from "@/components/halal";
 import { PemilihBahan } from "@/components/pemilih-bahan";
 import { api } from "@/lib/api";
 import { CONTOH_DEMO } from "@/lib/contoh";
-import { isiKadar, SUMBER_KADAR, teksKadarLazim } from "@/lib/kadar-lazim";
+import { cekKadarFormula, isiKadar, SUMBER_KADAR, teksKadarLazim } from "@/lib/kadar-lazim";
+import { KadarLazim } from "@/components/kadar";
 import { ambil, simpan } from "@/lib/penyimpanan";
 import { labelKategori, type BahanRingkas, type FormulaMasuk, type SifatProses } from "@/lib/tipe";
 import { bobotPerBatch, bobotPerSatuan, fmtBobot, fmtJumlah, infoSatuan } from "@/lib/satuan";
@@ -191,6 +192,8 @@ export function FormFormula() {
   }
 
   const bolehLanjut = [true, zatOk, eksOk, true][langkah];
+  const periksa = [...zat, ...eks].filter((b) => b.nama.trim());
+  const cekPeriksa = cekKadarFormula(periksa.map((b) => ({ jenis: b.jenis, kode: b.bahan, persen: angka(b.persen) })));
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-7">
@@ -415,12 +418,13 @@ export function FormFormula() {
                       <th scope="col" className="px-4 py-2.5 font-semibold">Bahan</th>
                       <th scope="col" className="px-4 py-2.5 font-semibold">Peran</th>
                       <th scope="col" className="px-4 py-2.5 text-right font-semibold">%</th>
+                      {bentuk === "tablet" && <th scope="col" className="px-4 py-2.5 text-right font-semibold whitespace-nowrap">Kadar lazim</th>}
                       {bobotMg && <th scope="col" className="px-4 py-2.5 text-right font-semibold whitespace-nowrap">Per {satuan.satuan}</th>}
                       {bobotMg && jumlahBatch && <th scope="col" className="px-4 py-2.5 text-right font-semibold whitespace-nowrap">Per batch</th>}
                     </tr>
                   </thead>
                   <tbody>
-                    {[...zat, ...eks].filter((b) => b.nama.trim()).map((b) => (
+                    {periksa.map((b, idx) => (
                       <tr key={b.kunci} className="border-t">
                         <td className="px-4 py-2.5">
                           <span className="font-medium">{b.nama}</span>
@@ -430,6 +434,11 @@ export function FormFormula() {
                           <Peran jenis={b.jenis} fungsi={b.bahan ? labelKategori(peta.get(b.bahan)?.kategori, b.bahan) : undefined} />
                         </td>
                         <td className="px-4 py-2.5 text-right tabular-nums">{angka(b.persen) == null ? "–" : `${fmt(angka(b.persen)!)} %`}</td>
+                        {bentuk === "tablet" && (
+                          <td className="px-4 py-2.5 text-right">
+                            <KadarLazim cek={cekPeriksa[idx]} />
+                          </td>
+                        )}
                         {bobotMg && <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">{teksBobot(bobotPerSatuan(angka(b.persen), bobotMg))}</td>}
                         {bobotMg && jumlahBatch && (
                           <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">{teksBobot(bobotPerBatch(angka(b.persen), bobotMg, jumlahBatch))}</td>
@@ -440,7 +449,8 @@ export function FormFormula() {
                   <tfoot>
                     <tr className="border-t bg-muted/40 font-semibold">
                       <td className="px-4 py-2.5" colSpan={2}>Total</td>
-                      <td className={cn("px-4 py-2.5 text-right tabular-nums", Math.abs(total - 100) <= 0.5 ? "text-hijau" : "text-[#8A5A00]")}>{fmt(total)} %</td>
+                      <td className={cn("px-4 py-2.5 text-right whitespace-nowrap tabular-nums", Math.abs(total - 100) <= 0.5 ? "text-hijau" : "text-[#8A5A00]")}>{fmt(total)} %</td>
+                      {bentuk === "tablet" && <td />}
                       {bobotMg && <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">{teksBobot(bobotPerSatuan(total, bobotMg))}</td>}
                       {bobotMg && jumlahBatch && <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">{teksBobot(bobotPerBatch(total, bobotMg, jumlahBatch))}</td>}
                     </tr>
@@ -508,7 +518,7 @@ const OPSI_SIFAT: { kunci: keyof SifatProses; judul: string; bantuan: string; op
   {
     kunci: "sifat_alir",
     judul: "Sifat alir serbuk",
-    bantuan: "Menurut USP <1174>: baik bila Indeks Carr ≤ 15 (Hausner ≤ 1,18); cukup 16–20 (1,19–1,25); buruk > 20 (> 1,25).",
+    bantuan: "Menurut USP bab 1174: baik bila Indeks Carr paling tinggi 15 (Rasio Hausner paling tinggi 1,18); cukup bila 16–20 (1,19–1,25); buruk bila lebih dari 20 (lebih dari 1,25).",
     opsi: [
       { nilai: "baik", label: "Baik" },
       { nilai: "cukup", label: "Cukup" },

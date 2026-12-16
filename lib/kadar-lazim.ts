@@ -114,3 +114,39 @@ export function isiKadar(baris: BarisKadar[], isiSaran: boolean): HasilIsiKadar 
   if (lainKosong.length) pesan.push(`${lainKosong.map((b) => pendek(b.nama)).join(", ")} masih kosong dan dihitung 0 %.`);
   return { persen, pesan };
 }
+
+export type CekKadar = {
+  /** Rentang lazim yang berlaku, mis. "0,25–5 %", atau keterangan pengganti. */
+  teks: string;
+  /** "rendah"/"tinggi" bila kadar di luar rentang; "ok" bila di dalam; null bila tidak bisa dinilai. */
+  status: "ok" | "rendah" | "tinggi" | null;
+  /** Kalimat penjelas untuk tooltip/keterangan. */
+  ket: string;
+};
+
+type ItemCek = { jenis: string | null; kode: string | null; persen: number | null };
+
+/**
+ * Kadar lazim tiap bahan dalam satu formula dan apakah kadarnya di luar rentang.
+ * Amilum jagung dinilai sebagai penghancur bila formula tidak punya penghancur lain dan masih ada pengisi lain
+ * (aturan yang sama dengan isiKadar dan rencana produksi).
+ */
+export function cekKadarFormula(item: ItemCek[]): CekKadar[] {
+  const eks = item.filter((i) => i.jenis !== "zat_aktif");
+  const adaPenghancur = eks.some((i) => kadarLazim(i.kode)?.peran === "penghancur");
+  const pengisiLain = eks.some((i) => kadarLazim(i.kode)?.peran === "pengisi" && i.kode !== KODE_AMILUM);
+  const amilumPenghancur = !adaPenghancur && pengisiLain;
+  return item.map((i) => {
+    if (i.jenis === "zat_aktif") return { teks: "–", status: null, ket: "Kadar zat aktif mengikuti dosis, bukan rentang lazim eksipien." };
+    const k = kadarLazim(i.kode);
+    if (!k) return { teks: "–", status: null, ket: i.kode ? "Kadar lazim bahan ini belum ada di data." : "Bahan tidak ada di basis data." };
+    const r = i.kode === KODE_AMILUM && amilumPenghancur ? k.sebagai_penghancur : k.min != null && k.maks != null ? { min: k.min, maks: k.maks } : undefined;
+    if (!r) return { teks: "sisa", status: null, ket: "Pengisi: mengambil sisa hingga 100 %, tidak ada rentang baku." };
+    const teks = `${angkaId(r.min)}–${angkaId(r.maks)} %`;
+    const sebagai = i.kode === KODE_AMILUM && amilumPenghancur ? " sebagai penghancur" : "";
+    if (i.persen == null) return { teks, status: null, ket: `Kadar lazim${sebagai} ${teks}. Kadar belum diisi.` };
+    if (i.persen < r.min) return { teks, status: "rendah", ket: `Di bawah kadar lazim${sebagai} (${teks}). Periksa lagi bila tidak disengaja.` };
+    if (i.persen > r.maks) return { teks, status: "tinggi", ket: `Di atas kadar lazim${sebagai} (${teks}). Periksa lagi bila tidak disengaja.` };
+    return { teks, status: "ok", ket: `Dalam kadar lazim${sebagai} (${teks}).` };
+  });
+}

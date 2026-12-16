@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ChevronRight, Factory, FlaskConical, HelpCircle, Leaf, Lightbulb, ListChecks, Pencil, Replace, TestTube } from "lucide-react";
+import { BookOpen, ChevronRight, CircleAlert, Factory, FlaskConical, HelpCircle, Leaf, Lightbulb, ListChecks, Pencil, Replace, TestTube } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -11,6 +11,7 @@ import { LABEL_HALAL, LencanaHalal, URUTAN_HALAL } from "@/components/halal";
 import { TombolPdf } from "@/components/tombol-pdf";
 import { BagianProduksi } from "@/components/rencana-produksi";
 import { api } from "@/lib/api";
+import { cekKadarFormula } from "@/lib/kadar-lazim";
 import { ambil } from "@/lib/penyimpanan";
 import { labelKategori, labelSediaan, type ItemHalal, type Pasangan, type PenandaHalal, type Rekaman, type Status } from "@/lib/tipe";
 import { bobotPerBatch, bobotPerSatuan, fmtBobot, infoSatuan, teksUkuran } from "@/lib/satuan";
@@ -53,6 +54,7 @@ export default function HalamanHasil() {
   if (!rek || !hasil) return <Pesan>Hasil tidak ditemukan, atau Anda tidak punya akses ke formula ini.</Pesan>;
 
   const item = hasil.item;
+  const cekItem = rek.bentuk_sediaan === "tablet" ? cekKadarFormula(item) : null;
   const terpilih = pilihan ?? hasil.pasangan[0];
   const perhatian = hasil.pasangan.filter((p) => p.status !== "hijau");
   const tampil = saring ? hasil.pasangan.filter((p) => p.status === saring) : perhatian;
@@ -274,6 +276,16 @@ export default function HalamanHasil() {
                           {jumlahBatch ? ` · ${fmtBobot(bobotPerBatch(it.persen, bobotMg, jumlahBatch)!)}/batch` : ""}
                         </span>
                       )}
+                      {cekItem && cekItem[i].teks !== "–" && cekItem[i].teks !== "sisa" ? (
+                        <span className="mt-0.5 block text-xs whitespace-nowrap" title={cekItem[i].ket}>
+                          lazim {cekItem[i].teks}
+                          {(cekItem[i].status === "rendah" || cekItem[i].status === "tinggi") && (
+                            <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-[#FFF1D6] px-1.5 py-0.5 font-medium text-[#8A5A00]">
+                              <CircleAlert className="size-3" /> {cekItem[i].status === "rendah" ? "di bawah" : "di atas"}
+                            </span>
+                          )}
+                        </span>
+                      ) : null}
                     </span>
                   </li>
                 ))}

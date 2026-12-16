@@ -89,7 +89,7 @@ Modul `api/formusense/produksi.py` menambahkan bagian **Rencana produksi** di ha
 - **Urutan masuk bahan** per metode: pengenceran geometris (jumlah terkecil dulu), penghancur dibagi intra- dan ekstragranular, glidan di fase luar, pelincir paling akhir dengan waktu campur singkat. Jumlah per tablet dan per batch dihitung bila bobot dan batch diisi.
 - **Daftar alat** per tahap, mengikuti metode yang dipilih. Pengguna bisa melihat rencana metode lain.
 
-Rujukan: Modul FTSO Buku 1 (§3.2, §3.3, Topik 1) dan Buku 2 (§6.2, §6.3) Prodi Farmasi UII, serta Handbook of Pharmaceutical Excipients. Hasilnya berlabel "saran umum, bukan SOP". Tes: `tests/test_produksi.py`.
+Rujukan: Modul FTSO Buku 1 (Subbab 3.2, Subbab 3.3, Topik 1) dan Buku 2 (Subbab 6.2, Subbab 6.3) Prodi Farmasi UII, serta Handbook of Pharmaceutical Excipients. Hasilnya berlabel "saran umum, bukan SOP". Tes: `tests/test_produksi.py`.
 
 ## Status data awal
 
