@@ -1,16 +1,18 @@
 "use client";
 
-import { BookOpen, ChevronRight, FlaskConical, HelpCircle, Lightbulb, ListChecks, Pencil, Replace, TestTube } from "lucide-react";
+import { BookOpen, ChevronRight, Factory, FlaskConical, HelpCircle, Leaf, Lightbulb, ListChecks, Pencil, Replace, TestTube } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { IKON, LABEL, LencanaStatus, WARNA } from "@/components/status";
+import { LABEL_HALAL, LencanaHalal, URUTAN_HALAL } from "@/components/halal";
 import { TombolPdf } from "@/components/tombol-pdf";
+import { BagianProduksi } from "@/components/rencana-produksi";
 import { api } from "@/lib/api";
 import { ambil } from "@/lib/penyimpanan";
-import { labelSediaan, type Pasangan, type Rekaman, type Status } from "@/lib/tipe";
+import { labelSediaan, type ItemHalal, type Pasangan, type PenandaHalal, type Rekaman, type Status } from "@/lib/tipe";
 import { bobotPerBatch, bobotPerSatuan, fmtBobot, infoSatuan, teksUkuran } from "@/lib/satuan";
 import { cn } from "@/lib/utils";
 
@@ -113,6 +115,24 @@ export default function HalamanHasil() {
       <div className="flex flex-col gap-1 rounded-2xl border border-primary/20 bg-secondary/50 p-4">
         <p className="font-medium">{hasil.ringkasan}</p>
         {hasil.mode_draf && <p className="text-sm text-muted-foreground">Catatan: sebagian bukti masih draf yang belum ditinjau kurator dan diberi tanda “Draf”.</p>}
+        {hasil.halal && (
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <Leaf className="size-4 text-[#0F5E50]" aria-hidden />
+            <span>{hasil.halal.ringkasan}</span>
+            <a href="#halal" className="font-medium text-primary hover:underline">
+              Lihat titik kritis halal
+            </a>
+          </p>
+        )}
+        {hasil.produksi?.tersedia && (
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <Factory className="size-4 text-primary" aria-hidden />
+            <span>Metode pembuatan yang disarankan: {hasil.produksi.saran.label}.</span>
+            <a href="#produksi" className="font-medium text-primary hover:underline">
+              Lihat rencana produksi
+            </a>
+          </p>
+        )}
       </div>
 
       <div className="flex flex-wrap items-start gap-6">
@@ -240,6 +260,11 @@ export default function HalamanHasil() {
                       <span className="ml-1.5 text-xs text-muted-foreground">
                         {it.jenis === "zat_aktif" ? "zat aktif" : it.kategori ? it.kategori.toLowerCase() : "tidak dikenal"}
                       </span>
+                      {it.halal_status && it.halal_status !== "risiko_rendah" && (
+                        <span className="mt-0.5 block">
+                          <LencanaHalal status={it.halal_status} />
+                        </span>
+                      )}
                     </span>
                     <span className="text-right tabular-nums text-muted-foreground">
                       {pct(it.persen)}
@@ -255,6 +280,18 @@ export default function HalamanHasil() {
               </ul>
             </section>
           </div>
+
+          {hasil.halal && <BagianHalal halal={hasil.halal} />}
+
+          {hasil.produksi ? (
+            <BagianProduksi produksi={hasil.produksi} />
+          ) : (
+            rek.bentuk_sediaan === "tablet" && (
+              <p className="rounded-2xl border bg-card p-5 text-sm text-muted-foreground">
+                Rencana produksi belum ada untuk hasil ini karena dibuat sebelum fitur tersebut tersedia. Pilih “Ubah formula”, lalu jalankan skrining lagi.
+              </p>
+            )
+          )}
 
           <p className="rounded-2xl border border-[#F3E2AE] bg-[#FFF7E0] p-4 text-sm leading-relaxed text-[#5C4300]">{hasil.disclaimer}</p>
         </div>
@@ -277,6 +314,9 @@ function Detail({ p, rek }: { p: Pasangan; rek: Rekaman }) {
       .catch(() => setGambar({ kode: kodeZat, svg: null }));
   }, [kodeZat]);
   const svg = gambar && gambar.kode === kodeZat ? gambar.svg : null;
+  const halalPasangan = (rek.hasil?.halal?.item ?? []).filter(
+    (h) => (h.status === "titik_kritis" || h.status === "perlu_cek") && (h.nama === p.a || h.nama === p.b),
+  );
 
   return (
     <aside className="sticky top-4 flex flex-[2_1_340px] flex-col overflow-hidden rounded-2xl border bg-card" aria-live="polite" aria-label="Detail pasangan">
@@ -324,6 +364,24 @@ function Detail({ p, rek }: { p: Pasangan; rek: Rekaman }) {
           )}
           <p className="mt-2 text-xs text-muted-foreground">Tingkat bukti: {p.tingkat_bukti_label}</p>
         </Bagian>
+        {halalPasangan.length > 0 && (
+          <Bagian ikon={Leaf} judul="Catatan halal">
+            <ul className="flex flex-col gap-2">
+              {halalPasangan.map((h) => (
+                <li key={h.nama} className="rounded-lg border bg-muted/40 p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium">{pendek(h.nama)}</span>
+                    <LencanaHalal status={h.status} />
+                  </div>
+                  {h.catatan && <p className="mt-1 text-xs text-muted-foreground">{h.catatan}</p>}
+                  {h.alternatif.length > 0 && (
+                    <p className="mt-1 text-xs">Alternatif yang tetap kompatibel: {h.alternatif.map((a) => a.nama).join(", ")}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Bagian>
+        )}
         <Bagian ikon={HelpCircle} judul="Yang belum diketahui">
           <p>{p.belum_diketahui}</p>
         </Bagian>
@@ -352,6 +410,86 @@ function Detail({ p, rek }: { p: Pasangan; rek: Rekaman }) {
         )}
       </div>
     </aside>
+  );
+}
+
+function BagianHalal({ halal }: { halal: PenandaHalal }) {
+  const perhatian = halal.item.filter((h) => h.status !== "risiko_rendah");
+  const rendah = halal.item.filter((h) => h.status === "risiko_rendah");
+  return (
+    <section id="halal" className="flex scroll-mt-6 flex-col gap-4 rounded-2xl border bg-card p-5 sm:p-6" aria-labelledby="judul-halal">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="judul-halal" className="flex items-center gap-2 text-lg font-semibold">
+            <Leaf className="size-5 text-[#0F5E50]" /> Titik kritis halal eksipien
+          </h2>
+          <p className="text-sm text-muted-foreground">{halal.ringkasan}</p>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {URUTAN_HALAL.filter((st) => halal.jumlah[st]).map((st) => (
+            <span key={st} className="inline-flex items-center gap-1.5 text-xs">
+              <LencanaHalal status={st} />
+              <b className="tabular-nums">{halal.jumlah[st]}</b>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {perhatian.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {perhatian.map((h) => (
+            <KartuHalal key={h.kode ?? h.nama} h={h} />
+          ))}
+        </ul>
+      )}
+
+      {rendah.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <p className="text-sm font-medium">{LABEL_HALAL.risiko_rendah} (sertifikat pemasok tetap diperlukan)</p>
+          <ul className="flex flex-wrap gap-2">
+            {rendah.map((h) => (
+              <li key={h.kode ?? h.nama} title={h.catatan ?? undefined} className="rounded-full border border-[#B5DED4] bg-[#E1F3EF] px-3 py-1 text-xs text-[#0F5E50]">
+                {pendek(h.nama)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="rounded-xl bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
+        <p>{halal.catatan}</p>
+        {halal.draf && <p className="mt-1 font-medium text-[#6B4E00]">{halal.catatan_draf}</p>}
+      </div>
+    </section>
+  );
+}
+
+function KartuHalal({ h }: { h: ItemHalal }) {
+  return (
+    <li className="flex flex-col gap-1.5 rounded-xl border p-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-semibold">{h.nama}</span>
+        {h.kategori && <span className="text-xs text-muted-foreground">{h.kategori.toLowerCase()}</span>}
+        <LencanaHalal status={h.status} />
+        {h.draf && <span className="rounded-full bg-kuning/30 px-2 py-0.5 text-xs text-[#6B4E00]">Draf, belum diverifikasi</span>}
+      </div>
+      {h.catatan && <p className="text-muted-foreground">{h.catatan}</p>}
+      <p>{h.saran}</p>
+      {h.alternatif.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="text-muted-foreground">Alternatif sefungsi yang tidak punya catatan risiko dengan zat aktif Anda:</span>
+          {h.alternatif.map((a) => (
+            <span key={a.kode} className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-secondary-foreground">
+              {pendek(a.nama)}
+              {a.status !== "risiko_rendah" && <span className="opacity-75">· {a.label.toLowerCase()}</span>}
+            </span>
+          ))}
+        </div>
+      )}
+      {(h.status === "titik_kritis" || h.status === "perlu_cek") && h.alternatif.length === 0 && h.kode && (
+        <p className="text-xs text-muted-foreground">Belum ada alternatif sefungsi di basis data. Gunakan bahan dari pemasok bersertifikat halal.</p>
+      )}
+    </li>
   );
 }
 

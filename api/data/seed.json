@@ -403,7 +403,10 @@
     "Lactose monohydrate",
     "Laktosa",
     "Lactose"
-   ]
+   ],
+   "halal_status": "titik_kritis",
+   "halal_catatan": "Dibuat dari whey susu sapi. Titik kritisnya enzim (rennet) dan bahan penolong pada pembuatan keju dan pemurnian laktosa.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "mcc",
@@ -415,7 +418,10 @@
     "Microcrystalline cellulose",
     "Avicel",
     "Mikrokristalin selulosa"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Dari selulosa tumbuhan (kayu atau kapas).",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "manitol",
@@ -425,7 +431,10 @@
    "smiles": "OCC(O)C(O)C(O)C(O)CO",
    "sinonim": [
     "Mannitol"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Umumnya dari hidrogenasi gula nabati.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "dikalsium_fosfat",
@@ -436,7 +445,10 @@
    "sinonim": [
     "Dibasic calcium phosphate dihydrate",
     "Kalsium hidrogen fosfat"
-   ]
+   ],
+   "halal_status": "perlu_cek",
+   "halal_catatan": "Umumnya mineral atau sintetis, tetapi ada yang dibuat dari tulang hewan. Pastikan sumbernya.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "kalsium_karbonat",
@@ -446,7 +458,10 @@
    "smiles": null,
    "sinonim": [
     "Calcium carbonate"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Mineral.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "amilum_jagung",
@@ -458,7 +473,10 @@
     "Corn starch",
     "Maize starch",
     "Pati jagung"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Pati dari jagung.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "pati_pregelatinasi",
@@ -469,7 +487,10 @@
    "sinonim": [
     "Pregelatinized starch",
     "Starch 1500"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Pati tumbuhan yang dimasak dan dikeringkan.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "sukrosa",
@@ -480,7 +501,10 @@
    "sinonim": [
     "Sucrose",
     "Gula"
-   ]
+   ],
+   "halal_status": "perlu_cek",
+   "halal_catatan": "Gula nabati, tetapi sebagian proses pemurnian memakai arang tulang (bone char). Tanyakan proses pemurniannya.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "povidon",
@@ -492,7 +516,10 @@
     "Povidone",
     "PVP",
     "Polivinilpirolidon"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Polimer sintetis.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "hpmc",
@@ -504,7 +531,10 @@
     "Hipromelosa",
     "Hypromellose",
     "Hidroksipropil metilselulosa"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Turunan selulosa tumbuhan.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "gelatin",
@@ -512,7 +542,10 @@
    "jenis": "eksipien",
    "kategori": "Pengikat",
    "smiles": null,
-   "sinonim": []
+   "sinonim": [],
+   "halal_status": "titik_kritis",
+   "halal_catatan": "Dibuat dari kulit atau tulang hewan (sapi, babi) atau ikan. Gunakan hanya gelatin bersertifikat halal dari pemasoknya.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "gom_arab",
@@ -524,7 +557,10 @@
     "Acacia",
     "Gum arabic",
     "Gom akasia"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Getah pohon akasia.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "natrium_amilum_glikolat",
@@ -537,7 +573,10 @@
     "Natrium pati glikolat",
     "Explotab",
     "SSG"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Turunan pati tumbuhan.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "kroskarmelosa_na",
@@ -548,7 +587,10 @@
    "sinonim": [
     "Croscarmellose sodium",
     "Ac-Di-Sol"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Turunan selulosa tumbuhan.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "krospovidon",
@@ -558,7 +600,10 @@
    "smiles": null,
    "sinonim": [
     "Crospovidone"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Polimer sintetis.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "magnesium_stearat",
@@ -569,7 +614,10 @@
    "sinonim": [
     "Magnesium stearate",
     "Mg stearat"
-   ]
+   ],
+   "halal_status": "titik_kritis",
+   "halal_catatan": "Asam stearat penyusunnya bisa berasal dari lemak hewani (tallow) atau minyak nabati, tergantung pemasok.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "asam_stearat",
@@ -579,7 +627,10 @@
    "smiles": "CCCCCCCCCCCCCCCCCC(=O)O",
    "sinonim": [
     "Stearic acid"
-   ]
+   ],
+   "halal_status": "titik_kritis",
+   "halal_catatan": "Bisa berasal dari lemak hewani (tallow) atau minyak nabati (sawit, kelapa), tergantung pemasok.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "talk",
@@ -590,7 +641,10 @@
    "sinonim": [
     "Talc",
     "Talkum"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Mineral.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "natrium_stearil_fumarat",
@@ -601,7 +655,10 @@
    "sinonim": [
     "Sodium stearyl fumarate",
     "Pruv"
-   ]
+   ],
+   "halal_status": "perlu_cek",
+   "halal_catatan": "Gugus stearilnya berasal dari alkohol lemak. Umumnya nabati atau sintetis, tetapi sumbernya perlu dipastikan ke pemasok.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "silikon_dioksida_koloidal",
@@ -613,7 +670,10 @@
     "Colloidal silicon dioxide",
     "Aerosil",
     "Silika koloidal"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Mineral sintetis.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "peg_6000",
@@ -625,7 +685,10 @@
     "Polyethylene glycol 6000",
     "Makrogol 6000",
     "Polietilen glikol 6000"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Polimer sintetis dari etilen oksida.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "natrium_lauril_sulfat",
@@ -637,7 +700,10 @@
     "Sodium lauryl sulfate",
     "SLS",
     "Natrium dodesil sulfat"
-   ]
+   ],
+   "halal_status": "perlu_cek",
+   "halal_catatan": "Alkohol laurat umumnya dari minyak kelapa/sawit atau petrokimia. Pastikan bukan dari lemak hewani.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "asam_sitrat",
@@ -647,7 +713,10 @@
    "smiles": "OC(=O)CC(O)(CC(=O)O)C(=O)O",
    "sinonim": [
     "Citric acid"
-   ]
+   ],
+   "halal_status": "perlu_cek",
+   "halal_catatan": "Dibuat lewat fermentasi. Titik kritisnya media dan bahan penolong fermentasi.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "aspartam",
@@ -657,7 +726,10 @@
    "smiles": "COC(=O)C(Cc1ccccc1)NC(=O)C(N)CC(=O)O",
    "sinonim": [
     "Aspartame"
-   ]
+   ],
+   "halal_status": "perlu_cek",
+   "halal_catatan": "Asam amino penyusunnya dibuat lewat fermentasi. Titik kritisnya media fermentasi.",
+   "halal_tinjauan": "belum_ditinjau"
   },
   {
    "kode": "magnesium_oksida",
@@ -668,7 +740,39 @@
    "sinonim": [
     "Magnesium oxide",
     "MgO"
-   ]
+   ],
+   "halal_status": "risiko_rendah",
+   "halal_catatan": "Mineral.",
+   "halal_tinjauan": "belum_ditinjau"
+  },
+  {
+   "kode": "gliserin",
+   "nama": "Gliserin",
+   "jenis": "eksipien",
+   "kategori": "Pemlastis",
+   "smiles": "OCC(O)CO",
+   "sinonim": [
+    "Glycerin",
+    "Glycerol",
+    "Gliserol"
+   ],
+   "halal_status": "titik_kritis",
+   "halal_catatan": "Bisa hasil samping pengolahan lemak hewani atau minyak nabati, atau dibuat secara sintetis.",
+   "halal_tinjauan": "belum_ditinjau"
+  },
+  {
+   "kode": "polisorbat_80",
+   "nama": "Polisorbat 80",
+   "jenis": "eksipien",
+   "kategori": "Pembasah",
+   "smiles": null,
+   "sinonim": [
+    "Polysorbate 80",
+    "Tween 80"
+   ],
+   "halal_status": "titik_kritis",
+   "halal_catatan": "Asam oleat penyusunnya bisa berasal dari lemak hewani atau minyak nabati.",
+   "halal_tinjauan": "belum_ditinjau"
   }
  ],
  "sumber": [
@@ -976,6 +1080,20 @@
    "gugus": "guanidin",
    "jenis_reaksi": "Pembentukan pasangan ion",
    "keterangan": "Surfaktan anionik dapat membentuk pasangan ion dengan zat aktif kationik.",
+   "sumber": null
+  },
+  {
+   "eksipien": "polisorbat_80",
+   "gugus": "tiol",
+   "jenis_reaksi": "Oksidasi oleh peroksida",
+   "keterangan": "Polisorbat dapat mengandung peroksida dari autooksidasi.",
+   "sumber": null
+  },
+  {
+   "eksipien": "polisorbat_80",
+   "gugus": "enediol",
+   "jenis_reaksi": "Oksidasi oleh peroksida",
+   "keterangan": "Polisorbat dapat mengandung peroksida dari autooksidasi.",
    "sumber": null
   }
  ],

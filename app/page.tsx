@@ -1,6 +1,7 @@
-import { ArrowRight, BookOpen, FileDown, FlaskConical, ListChecks, ShieldCheck } from "lucide-react";
+import { ArrowRight, BookOpen, FileDown, FlaskConical, HandHeart, Leaf, ListChecks, Replace, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { LencanaHalal } from "@/components/halal";
 import { IKON, WARNA } from "@/components/status";
 import type { Status } from "@/lib/tipe";
 import { cn } from "@/lib/utils";
@@ -15,7 +16,25 @@ const WARNA_INFO: { s: Status; judul: string; isi: string }[] = [
 const LANGKAH = [
   { ikon: FlaskConical, judul: "Isi formula", isi: "Pilih zat aktif dan eksipien, isi jumlahnya dalam persen." },
   { ikon: ListChecks, judul: "Baca hasilnya", isi: "Setiap pasangan bahan diberi warna, alasan, dan sumbernya." },
-  { ikon: FileDown, judul: "Unduh laporan", isi: "Laporan PDF berisi temuan, saran pengganti, dan rencana uji." },
+  { ikon: FileDown, judul: "Unduh laporan", isi: "Laporan PDF berisi temuan, titik kritis halal, saran pengganti, dan rencana uji." },
+];
+
+const HALAL = [
+  {
+    ikon: Leaf,
+    judul: "Titik kritis halal ditandai",
+    isi: "Eksipien yang sumbernya bisa hewani, seperti magnesium stearat, gelatin, laktosa, dan gliserin, diberi penanda agar Anda tahu bahan mana yang perlu sertifikat halal pemasok.",
+  },
+  {
+    ikon: Replace,
+    judul: "Alternatif yang tetap cocok",
+    isi: "FormuSense menyarankan pengganti nabati atau sintetis yang sefungsi, dan sudah dicek tidak punya catatan risiko dengan zat aktif Anda.",
+  },
+  {
+    ikon: HandHeart,
+    judul: "Jujur soal batasan",
+    isi: "Kami tidak menyatakan suatu bahan halal. Status halal ditetapkan lewat sertifikat halal BPJPH. Data penanda kami masih draf dan diverifikasi dengan rujukan LPPOM MUI dan BPJPH.",
+  },
 ];
 
 const CONTOH: { s: Status; a: string; b: string; ket: string }[] = [
@@ -125,7 +144,40 @@ export default function Beranda() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-7" aria-labelledby="batasan">
+      <section className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-14 sm:px-7" aria-labelledby="halal">
+        <div className="flex flex-col gap-2">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#E1F3EF] px-3 py-1 text-sm font-medium text-[#0F5E50]">
+            <Leaf className="size-4" /> Amanah dan jujur
+          </span>
+          <h2 id="halal" className="text-2xl font-bold">
+            Komitmen halal dan kejujuran
+          </h2>
+          <p className="max-w-3xl text-muted-foreground">
+            Obat yang halal dimulai dari bahan yang jelas asal-usulnya. FormuSense membantu formulator mengenali titik kritis halal sejak tahap
+            rancangan formula, dan selalu menunjukkan dari mana sebuah temuan berasal.
+          </p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {HALAL.map((h) => (
+            <div key={h.judul} className="flex flex-col gap-3 rounded-2xl border bg-card p-6">
+              <span className="flex size-11 items-center justify-center rounded-xl bg-[#E1F3EF] text-[#0F5E50]">
+                <h.ikon className="size-5" />
+              </span>
+              <h3 className="text-lg font-semibold">{h.judul}</h3>
+              <p className="text-muted-foreground">{h.isi}</p>
+            </div>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <span>Penanda yang dipakai:</span>
+          <LencanaHalal status="titik_kritis" />
+          <LencanaHalal status="perlu_cek" />
+          <LencanaHalal status="risiko_rendah" />
+          <LencanaHalal status="belum_dinilai" />
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-7" aria-labelledby="batasan">
         <div className="flex gap-4 rounded-2xl border border-[#F3E2AE] bg-[#FFF7E0] p-6 text-[#5C4300]">
           <BookOpen className="mt-1 size-5 shrink-0" />
           <div>
@@ -135,7 +187,8 @@ export default function Beranda() {
             <p className="text-sm leading-relaxed">
               Hasil skrining adalah dukungan keputusan awal, bukan bukti stabilitas atau jaminan keamanan. Prototipe ini mencakup tablet
               nonsteril, dan status hijau berarti tidak ditemukan indikasi risiko pada sumber yang tersedia, bukan berarti terbukti aman.
-              Keputusan akhir tetap pada formulator dan hasil uji laboratorium.
+              Keputusan akhir tetap pada formulator dan hasil uji laboratorium. Penanda halal hanya menunjukkan titik kritis bahan, bukan
+              pengganti sertifikat halal.
             </p>
           </div>
         </div>

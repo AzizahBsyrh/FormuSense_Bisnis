@@ -249,12 +249,13 @@ const slug = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
 
 export function FormBahan() {
   const bahan = useData<Bahan>(ambilBahan);
-  const kosong = { nama: "", jenis: "zat_aktif", kategori: "", cas: "", smiles: "", cid_pubchem: "", sinonim: "", nama_pubchem: "" };
+  const kosong = { nama: "", jenis: "zat_aktif", kategori: "", cas: "", smiles: "", cid_pubchem: "", sinonim: "", nama_pubchem: "", halal_status: "belum_dinilai", halal_catatan: "" };
   const [f, setF] = useState(kosong);
   const [analisis, setAnalisis] = useState<{ gugus: string[]; svg: string } | null>(null);
   const [galat, setGalat] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  const ubah = (k: keyof typeof kosong) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
+  const ubah = (k: keyof typeof kosong) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+    setF({ ...f, [k]: e.target.value });
 
   async function dariPubchem() {
     setGalat(null);
@@ -291,6 +292,7 @@ export function FormBahan() {
         cas: f.cas || null,
         smiles: f.smiles || null,
         cid_pubchem: f.cid_pubchem ? Number(f.cid_pubchem) : null,
+        ...(f.jenis === "eksipien" ? { halal_status: f.halal_status, halal_catatan: f.halal_catatan.trim() || null } : {}),
       })
       .select("id")
       .single();
@@ -319,6 +321,7 @@ export function FormBahan() {
               <Input id="bk" value={f.kategori} onChange={ubah("kategori")} />
             </Kolom>
           </div>
+          {f.jenis === "eksipien" && <IsianHalal status={f.halal_status} catatan={f.halal_catatan} onStatus={ubah("halal_status")} onCatatan={ubah("halal_catatan")} awalan="bh" />}
           <Kolom label="Sinonim (pisahkan dengan koma)" id="bs"><Input id="bs" value={f.sinonim} onChange={ubah("sinonim")} placeholder="nama Inggris, nama dagang" /></Kolom>
           <div className="grid gap-4 sm:grid-cols-2">
             <Kolom label="Nomor CAS" id="bc"><Input id="bc" value={f.cas} onChange={ubah("cas")} /></Kolom>
@@ -350,6 +353,157 @@ export function FormBahan() {
         </ul>
       </Kartu>
     </div>
+  );
+}
+
+// ---------- Titik kritis halal ----------
+const STATUS_HALAL = [
+  ["titik_kritis", "Titik kritis halal (sumber bisa hewani)"],
+  ["perlu_cek", "Perlu cek sumber/proses"],
+  ["risiko_rendah", "Umumnya nabati/sintetis/mineral"],
+  ["belum_dinilai", "Belum dinilai"],
+] as const;
+
+const TINJAUAN_HALAL = [
+  ["belum_ditinjau", "Belum ditinjau"],
+  ["ditinjau", "Ditinjau"],
+  ["tervalidasi", "Tervalidasi"],
+] as const;
+
+function IsianHalal({
+  status,
+  catatan,
+  onStatus,
+  onCatatan,
+  awalan,
+}: {
+  status: string;
+  catatan: string;
+  onStatus: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  onCatatan: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  awalan: string;
+}) {
+  return (
+    <div className="grid gap-4 rounded-lg border border-[#B5DED4] bg-[#E1F3EF]/40 p-3">
+      <Kolom label="Penanda halal" id={`${awalan}-s`} petunjuk="Penanda titik kritis, bukan sertifikasi. Jangan menulis klaim halal pasti.">
+        <select id={`${awalan}-s`} className={pilihKelas} value={status} onChange={onStatus}>
+          {STATUS_HALAL.map(([v, l]) => (
+            <option key={v} value={v}>{l}</option>
+          ))}
+        </select>
+      </Kolom>
+      <Kolom label="Catatan sumber bahan" id={`${awalan}-c`} petunjuk="Mis. asal bahan (hewani/nabati/sintetis) dan titik kritis prosesnya.">
+        <Textarea id={`${awalan}-c`} value={catatan} onChange={onCatatan} rows={2} />
+      </Kolom>
+    </div>
+  );
+}
+
+type BarisHalal = {
+  id: string;
+  nama: string;
+  kategori: string | null;
+  halal_status: string;
+  halal_catatan: string | null;
+  halal_tinjauan: string;
+};
+
+export function HalalEksipien({ bolehTinjau }: { bolehTinjau: boolean }) {
+  const data = useData<BarisHalal>(() =>
+    supabase().from("bahan").select("id, nama, kategori, halal_status, halal_catatan, halal_tinjauan").eq("jenis", "eksipien").order("nama"),
+  );
+  const [saring, setSaring] = useState<string>("semua");
+  const [sunting, setSunting] = useState<{ id: string; halal_status: string; halal_catatan: string } | null>(null);
+  const [galat, setGalat] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+
+  async function simpan() {
+    if (!sunting) return;
+    setGalat(null);
+    setInfo(null);
+    const { error } = await supabase()
+      .from("bahan")
+      .update({ halal_status: sunting.halal_status, halal_catatan: sunting.halal_catatan.trim() || null })
+      .eq("id", sunting.id);
+    if (error) return setGalat(error.message);
+    setInfo("Penanda halal disimpan dan kembali berstatus belum ditinjau.");
+    setSunting(null);
+    data.segarkan();
+  }
+
+  async function tinjau(id: string, halal_tinjauan: string) {
+    setGalat(null);
+    setInfo(null);
+    const { error } = await supabase().from("bahan").update({ halal_tinjauan }).eq("id", id);
+    if (error) return setGalat(error.message);
+    data.segarkan();
+  }
+
+  const tampil = data.data.filter((b) => saring === "semua" || b.halal_status === saring || (saring === "draf" && b.halal_tinjauan === "belum_ditinjau"));
+  const label = (v: string) => STATUS_HALAL.find(([k]) => k === v)?.[1] ?? v;
+
+  return (
+    <Kartu judul={`Titik kritis halal eksipien (${data.data.length})`}>
+      <p className="text-sm text-muted-foreground">
+        Isi penanda untuk setiap eksipien berdasarkan rujukan LPPOM MUI atau BPJPH. Penanda ini membantu pengguna menanyakan sertifikat halal ke
+        pemasok dan memilih alternatif; bukan pernyataan bahwa suatu bahan halal. Setiap perubahan isi kembali ke status “belum ditinjau”.
+      </p>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Saring penanda halal">
+        {[["semua", "Semua"], ["draf", "Belum ditinjau"], ...STATUS_HALAL.map(([v, l]) => [v, l.split(" (")[0]])].map(([v, l]) => (
+          <Button key={v} size="sm" variant={saring === v ? "default" : "outline"} onClick={() => setSaring(v)}>
+            {l}
+          </Button>
+        ))}
+      </div>
+      <Pesan galat={galat ?? data.galat} info={info} />
+      <ul className="flex flex-col gap-3">
+        {tampil.map((b) => (
+          <li key={b.id} className="flex flex-col gap-2 rounded-lg border p-4 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold">
+                {b.nama} <span className="font-normal text-muted-foreground">· {b.kategori}</span>
+              </span>
+              <span className="flex flex-wrap gap-1.5 text-xs">
+                <span className="rounded-full bg-secondary px-2 py-0.5 text-secondary-foreground">{label(b.halal_status).split(" (")[0]}</span>
+                <span className={cn("rounded-full px-2 py-0.5", b.halal_tinjauan === "belum_ditinjau" ? "bg-kuning/30 text-[#6B4E00]" : "bg-hijau/10 text-hijau")}>
+                  {TINJAUAN_HALAL.find(([k]) => k === b.halal_tinjauan)?.[1]}
+                </span>
+              </span>
+            </div>
+            {sunting?.id === b.id ? (
+              <div className="flex flex-col gap-3">
+                <IsianHalal
+                  awalan={`h-${b.id}`}
+                  status={sunting.halal_status}
+                  catatan={sunting.halal_catatan}
+                  onStatus={(e) => setSunting({ ...sunting, halal_status: e.target.value })}
+                  onCatatan={(e) => setSunting({ ...sunting, halal_catatan: e.target.value })}
+                />
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={simpan}>Simpan</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setSunting(null)}>Batal</Button>
+                </div>
+              </div>
+            ) : (
+              <>
+                {b.halal_catatan && <p className="text-muted-foreground">{b.halal_catatan}</p>}
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" onClick={() => setSunting({ id: b.id, halal_status: b.halal_status, halal_catatan: b.halal_catatan ?? "" })}>
+                    Ubah penanda
+                  </Button>
+                  {bolehTinjau &&
+                    TINJAUAN_HALAL.filter(([v]) => v !== b.halal_tinjauan).map(([v, l]) => (
+                      <Button key={v} size="sm" variant="ghost" onClick={() => tinjau(b.id, v)}>
+                        Tandai {l.toLowerCase()}
+                      </Button>
+                    ))}
+                </div>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Kartu>
   );
 }
 

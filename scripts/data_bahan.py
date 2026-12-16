@@ -66,7 +66,46 @@ EKSIPIEN = [
     ("asam_sitrat", "Asam sitrat", "Pengasam", ["Citric acid"], "OC(=O)CC(O)(CC(=O)O)C(=O)O"),
     ("aspartam", "Aspartam", "Pemanis", ["Aspartame"], "COC(=O)C(Cc1ccccc1)NC(=O)C(N)CC(=O)O"),
     ("magnesium_oksida", "Magnesium oksida", "Pengisi", ["Magnesium oxide", "MgO"], "[O-2].[Mg+2]"),
+    ("gliserin", "Gliserin", "Pemlastis", ["Glycerin", "Glycerol", "Gliserol"], "OCC(O)CO"),
+    ("polisorbat_80", "Polisorbat 80", "Pembasah", ["Polysorbate 80", "Tween 80"], ""),
 ]
+
+# Penanda titik kritis halal eksipien (DRAF, menunggu verifikasi tim dengan rujukan
+# LPPOM MUI / BPJPH). Ini penanda untuk membantu memilih bahan dan menanyakan
+# sertifikat ke pemasok, BUKAN pernyataan status halal suatu produk.
+#   titik_kritis  : sumber bisa hewani; wajib sertifikat halal pemasok
+#   perlu_cek     : umumnya nabati/sintetis, tetapi sumber atau bahan penolong proses tertentu perlu dicek
+#   risiko_rendah : umumnya nabati, sintetis, atau mineral
+# Bahan yang tidak tercantum di sini berstatus belum_dinilai.
+HALAL = {
+    "laktosa_monohidrat": ("titik_kritis", "Dibuat dari whey susu sapi. Titik kritisnya enzim (rennet) dan bahan penolong pada pembuatan keju dan pemurnian laktosa."),
+    "gelatin": ("titik_kritis", "Dibuat dari kulit atau tulang hewan (sapi, babi) atau ikan. Gunakan hanya gelatin bersertifikat halal dari pemasoknya."),
+    "magnesium_stearat": ("titik_kritis", "Asam stearat penyusunnya bisa berasal dari lemak hewani (tallow) atau minyak nabati, tergantung pemasok."),
+    "asam_stearat": ("titik_kritis", "Bisa berasal dari lemak hewani (tallow) atau minyak nabati (sawit, kelapa), tergantung pemasok."),
+    "gliserin": ("titik_kritis", "Bisa hasil samping pengolahan lemak hewani atau minyak nabati, atau dibuat secara sintetis."),
+    "polisorbat_80": ("titik_kritis", "Asam oleat penyusunnya bisa berasal dari lemak hewani atau minyak nabati."),
+    "natrium_stearil_fumarat": ("perlu_cek", "Gugus stearilnya berasal dari alkohol lemak. Umumnya nabati atau sintetis, tetapi sumbernya perlu dipastikan ke pemasok."),
+    "natrium_lauril_sulfat": ("perlu_cek", "Alkohol laurat umumnya dari minyak kelapa/sawit atau petrokimia. Pastikan bukan dari lemak hewani."),
+    "sukrosa": ("perlu_cek", "Gula nabati, tetapi sebagian proses pemurnian memakai arang tulang (bone char). Tanyakan proses pemurniannya."),
+    "dikalsium_fosfat": ("perlu_cek", "Umumnya mineral atau sintetis, tetapi ada yang dibuat dari tulang hewan. Pastikan sumbernya."),
+    "asam_sitrat": ("perlu_cek", "Dibuat lewat fermentasi. Titik kritisnya media dan bahan penolong fermentasi."),
+    "aspartam": ("perlu_cek", "Asam amino penyusunnya dibuat lewat fermentasi. Titik kritisnya media fermentasi."),
+    "mcc": ("risiko_rendah", "Dari selulosa tumbuhan (kayu atau kapas)."),
+    "manitol": ("risiko_rendah", "Umumnya dari hidrogenasi gula nabati."),
+    "kalsium_karbonat": ("risiko_rendah", "Mineral."),
+    "amilum_jagung": ("risiko_rendah", "Pati dari jagung."),
+    "pati_pregelatinasi": ("risiko_rendah", "Pati tumbuhan yang dimasak dan dikeringkan."),
+    "povidon": ("risiko_rendah", "Polimer sintetis."),
+    "hpmc": ("risiko_rendah", "Turunan selulosa tumbuhan."),
+    "gom_arab": ("risiko_rendah", "Getah pohon akasia."),
+    "natrium_amilum_glikolat": ("risiko_rendah", "Turunan pati tumbuhan."),
+    "kroskarmelosa_na": ("risiko_rendah", "Turunan selulosa tumbuhan."),
+    "krospovidon": ("risiko_rendah", "Polimer sintetis."),
+    "talk": ("risiko_rendah", "Mineral."),
+    "silikon_dioksida_koloidal": ("risiko_rendah", "Mineral sintetis."),
+    "peg_6000": ("risiko_rendah", "Polimer sintetis dari etilen oksida."),
+    "magnesium_oksida": ("risiko_rendah", "Mineral."),
+}
 
 HPE = "Sheskey PJ, Hancock BC, Moss GP, Goldfarb DJ (ed.). Handbook of Pharmaceutical Excipients, edisi 9. London: Pharmaceutical Press; 2020"
 
@@ -120,6 +159,8 @@ SIFAT = [
     ("natrium_amilum_glikolat", "guanidin", "Ikatan ionik (adsorpsi)", "Polimer anionik dapat mengikat zat aktif kationik.", ""),
     ("natrium_lauril_sulfat", "amina_tersier", "Pembentukan pasangan ion", "Surfaktan anionik dapat membentuk pasangan ion yang kurang larut dengan zat aktif kationik.", ""),
     ("natrium_lauril_sulfat", "guanidin", "Pembentukan pasangan ion", "Surfaktan anionik dapat membentuk pasangan ion dengan zat aktif kationik.", ""),
+    ("polisorbat_80", "tiol", "Oksidasi oleh peroksida", "Polisorbat dapat mengandung peroksida dari autooksidasi.", ""),
+    ("polisorbat_80", "enediol", "Oksidasi oleh peroksida", "Polisorbat dapat mengandung peroksida dari autooksidasi.", ""),
 ]
 
 # Interaksi spesifik yang dikenal di literatur (prioritas verifikasi Naila).

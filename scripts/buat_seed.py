@@ -23,8 +23,13 @@ def bangun() -> dict:
         bahan.append({"kode": kode, "nama": nama, "jenis": "zat_aktif", "kategori": kelas, "smiles": smi, "sinonim": sin})
     for kode, nama, fungsi, sin, smi in d.EKSIPIEN:
         assert not smi or smiles_valid(smi), kode
-        bahan.append({"kode": kode, "nama": nama, "jenis": "eksipien", "kategori": fungsi, "smiles": smi or None, "sinonim": sin})
+        status, catatan = d.HALAL.get(kode, ("belum_dinilai", None))
+        bahan.append({
+            "kode": kode, "nama": nama, "jenis": "eksipien", "kategori": fungsi, "smiles": smi or None, "sinonim": sin,
+            "halal_status": status, "halal_catatan": catatan, "halal_tinjauan": "belum_ditinjau",
+        })
     kode_bahan = {b["kode"] for b in bahan}
+    assert set(d.HALAL) <= kode_bahan, set(d.HALAL) - kode_bahan
 
     sumber = [
         {"kode": k, "jenis": j, "rujukan": r, "tahun": t, "doi": doi or None, "catatan": c}
@@ -83,6 +88,17 @@ def q(v) -> str:
     return "'" + str(v).replace("'", "''") + "'"
 
 
+def sql_bahan(b: dict) -> str:
+    if b["jenis"] != "eksipien":
+        return f"insert into bahan (kode, nama, jenis, kategori, smiles) values ({q(b['kode'])}, {q(b['nama'])}, {q(b['jenis'])}, {q(b['kategori'])}, {q(b['smiles'])}) on conflict (kode) do nothing;"
+    # Kolom halal_* ditambahkan oleh migrasi 0004_halal.sql.
+    return (
+        "insert into bahan (kode, nama, jenis, kategori, smiles, halal_status, halal_catatan) "
+        f"values ({q(b['kode'])}, {q(b['nama'])}, {q(b['jenis'])}, {q(b['kategori'])}, {q(b['smiles'])}, {q(b['halal_status'])}, {q(b['halal_catatan'])}) "
+        "on conflict (kode) do nothing;"
+    )
+
+
 def sql(data: dict) -> str:
     out = [
         "-- Dibuat otomatis oleh scripts/buat_seed.py. Jangan diedit manual.",
@@ -96,9 +112,7 @@ def sql(data: dict) -> str:
             "on conflict (kode) do update set nama = excluded.nama, smarts = excluded.smarts, deskripsi = excluded.deskripsi;"
         )
     for b in data["bahan"]:
-        out.append(
-            f"insert into bahan (kode, nama, jenis, kategori, smiles) values ({q(b['kode'])}, {q(b['nama'])}, {q(b['jenis'])}, {q(b['kategori'])}, {q(b['smiles'])}) on conflict (kode) do nothing;"
-        )
+        out.append(sql_bahan(b))
         for s in b["sinonim"]:
             out.append(f"insert into sinonim (bahan_id, nama) select id, {q(s)} from bahan where kode = {q(b['kode'])} on conflict do nothing;")
     for s in data["sumber"]:

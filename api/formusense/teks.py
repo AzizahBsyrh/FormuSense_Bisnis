@@ -10,6 +10,12 @@ FRASA_TERLARANG = [
     "siap diproduksi",
     "memenuhi standar bpom",
     "tidak perlu uji",
+    # Penanda halal hanya menunjukkan titik kritis; status halal ditetapkan lewat sertifikat halal.
+    "pasti halal",
+    "dijamin halal",
+    "terjamin halal",
+    "100% halal",
+    "bahan halal resmi",
 ]
 
 LABEL_STATUS = {
@@ -99,3 +105,64 @@ def ringkasan(jumlah: dict[str, int]) -> str:
         return "Tidak ditemukan indikasi risiko pada sumber yang tersedia untuk semua pasangan. Uji laboratorium tetap diperlukan."
     total = jumlah["merah"] + jumlah["kuning"] + jumlah["abu"]
     return f"Ada {total} pasangan yang perlu perhatian sebelum uji laboratorium: " + ", ".join(bagian) + "."
+
+
+# ---------- Penanda titik kritis halal ----------
+# Bukan sertifikasi: hanya membantu formulator mengenali bahan yang sumbernya perlu dipastikan.
+
+LABEL_HALAL = {
+    "titik_kritis": "Titik kritis halal",
+    "perlu_cek": "Perlu cek sumber/proses",
+    "risiko_rendah": "Umumnya nabati/sintetis",
+    "belum_dinilai": "Belum dinilai",
+}
+
+ARTI_HALAL = {
+    "titik_kritis": "Sumbernya bisa hewani. Perlu sertifikat halal pemasok.",
+    "perlu_cek": "Umumnya nabati atau sintetis, tetapi sumber atau bahan penolong proses tertentu perlu dicek.",
+    "risiko_rendah": "Umumnya bersumber nabati, sintetis, atau mineral.",
+    "belum_dinilai": "Status halal bahan ini belum dinilai di basis data FormuSense.",
+}
+
+SARAN_HALAL = {
+    "titik_kritis": "Minta sertifikat halal dari pemasok, atau pertimbangkan alternatif nabati/sintetis yang tetap kompatibel.",
+    "perlu_cek": "Tanyakan sumber bahan baku dan bahan penolong prosesnya ke pemasok, lalu minta sertifikat halalnya.",
+    "risiko_rendah": "Tetap minta sertifikat halal pemasok, karena bahan penolong dan fasilitas produksi ikut dinilai.",
+    "belum_dinilai": "Tanyakan sumber bahan dan sertifikat halalnya ke pemasok.",
+}
+
+CATATAN_HALAL = (
+    "Penanda halal FormuSense menunjukkan titik kritis bahan untuk membantu memilih eksipien, bukan sertifikasi halal. "
+    "Status halal suatu bahan ditetapkan oleh sertifikat halal BPJPH (melalui pemeriksaan LPH seperti LPPOM MUI) "
+    "untuk bahan dari pemasok yang dipakai."
+)
+
+DRAF_HALAL = "Data penanda halal masih draf dan sedang diverifikasi tim dengan rujukan LPPOM MUI dan BPJPH."
+
+
+def bahan_tak_dikenal_halal(nama: str) -> str:
+    return f"{nama} tidak ada di basis data, jadi titik kritis halalnya belum dapat dinilai."
+
+
+def ringkasan_halal(jumlah: dict[str, int]) -> str:
+    kritis, cek, belum = jumlah.get("titik_kritis", 0), jumlah.get("perlu_cek", 0), jumlah.get("belum_dinilai", 0)
+    bagian = []
+    if kritis:
+        bagian.append(f"{kritis} eksipien dengan titik kritis halal")
+    if cek:
+        bagian.append(f"{cek} eksipien yang sumber/prosesnya perlu dicek")
+    if belum:
+        bagian.append(f"{belum} eksipien yang belum dinilai")
+    if not bagian:
+        return "Eksipien pada formula ini umumnya bersumber nabati, sintetis, atau mineral. Sertifikat halal pemasok tetap perlu diperiksa."
+    return "Ada " + ", ".join(bagian) + ". Pastikan sertifikat halal pemasok untuk bahan-bahan ini."
+
+
+CATATAN_PRODUKSI = (
+    "Rencana produksi ini adalah saran umum berdasarkan modul praktikum skala laboratorium, bukan SOP produksi. "
+    "Sesuaikan dengan SOP laboratorium, spesifikasi alat, dan hasil uji preformulasi."
+)
+
+
+def produksi_di_luar_cakupan(bentuk: str) -> str:
+    return f"Rencana produksi saat ini baru tersedia untuk tablet. Bentuk sediaan {bentuk} belum dicakup."

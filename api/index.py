@@ -56,7 +56,8 @@ def daftar_bahan(basis: bs.Basis = Depends(ambil_basis)) -> dict:
     return {
         "versi_data": basis.versi_data,
         "bahan": [
-            {"kode": b.kode, "nama": b.nama, "jenis": b.jenis, "kategori": b.kategori, "sinonim": b.sinonim, "ada_struktur": bool(b.smiles)}
+            {"kode": b.kode, "nama": b.nama, "jenis": b.jenis, "kategori": b.kategori, "sinonim": b.sinonim, "ada_struktur": bool(b.smiles),
+             "halal_status": b.halal_status if b.jenis == "eksipien" else None}
             for b in sorted(basis.bahan.values(), key=lambda b: (b.jenis != "zat_aktif", b.nama))
         ],
     }

@@ -1,5 +1,5 @@
 import { Document, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import type { Rekaman, Status } from "@/lib/tipe";
+import type { Rekaman, Status, StatusHalal } from "@/lib/tipe";
 import { labelSediaan } from "@/lib/tipe";
 import { bobotPerBatch, bobotPerSatuan, fmtBobot, infoSatuan, teksUkuran } from "@/lib/satuan";
 
@@ -10,6 +10,12 @@ const WARNA: Record<Status, { bg: string; fg: string }> = {
   abu: { bg: "#C9CED6", fg: "#2B3036" },
 };
 const LABEL: Record<Status, string> = { merah: "Merah", kuning: "Kuning", hijau: "Hijau", abu: "Abu-abu" };
+const HALAL: Record<StatusHalal, { bg: string; fg: string; teks: string }> = {
+  titik_kritis: { bg: "#FCE8D8", fg: "#8A3B00", teks: "Titik kritis halal" },
+  perlu_cek: { bg: "#FFF4D6", fg: "#6B4E00", teks: "Perlu cek sumber/proses" },
+  risiko_rendah: { bg: "#E1F3EF", fg: "#0F5E50", teks: "Umumnya nabati/sintetis" },
+  belum_dinilai: { bg: "#EEF1F5", fg: "#556274", teks: "Halal belum dinilai" },
+};
 
 const s = StyleSheet.create({
   hal: { padding: 44, fontSize: 10, lineHeight: 1.5, fontFamily: "Helvetica", color: "#14202E" },
@@ -36,6 +42,14 @@ export function LaporanPdf({ rek }: { rek: Rekaman }) {
   const { satuan } = infoSatuan(rek.bentuk_sediaan);
   const ukuran = teksUkuran(rek.bentuk_sediaan, bobotMg, jumlahBatch);
   const perhatian = h.pasangan.filter((p) => p.status !== "hijau");
+  const prod = h.produksi?.tersedia ? h.produksi : null;
+  const rencana = prod ? prod.rencana[prod.saran.metode] : null;
+  let n = 3;
+  const noHalal = h.halal ? ++n : 0;
+  const noProduksi = prod ? ++n : 0;
+  const noMatriks = ++n;
+  const noSumber = ++n;
+  const noBatasan = ++n;
   const sumber = new Map<string, { rujukan: string; doi?: string | null; draf: boolean }>();
   h.pasangan.forEach((p) =>
     p.sumber.forEach((x) => {
@@ -82,6 +96,9 @@ export function LaporanPdf({ rek }: { rek: Rekaman }) {
             <Text style={{ flex: 1 }}>
               {it.nama}
               {it.dikenali ? "" : " (belum dikenali)"}
+              {it.halal_status === "titik_kritis" || it.halal_status === "perlu_cek" ? (
+                <Text style={{ color: HALAL[it.halal_status].fg }}> · {HALAL[it.halal_status].teks.toLowerCase()}</Text>
+              ) : null}
             </Text>
             <Text style={{ width: 90, color: "#556274" }}>{it.jenis === "zat_aktif" ? "Zat aktif" : it.kategori ?? "-"}</Text>
             <Text style={{ width: 50, textAlign: "right" }}>{it.persen == null ? "-" : `${it.persen.toLocaleString("id-ID")}%`}</Text>
@@ -124,7 +141,82 @@ export function LaporanPdf({ rek }: { rek: Rekaman }) {
           </Text>
         ))}
 
-        <Text style={s.h2}>4. Matriks lengkap</Text>
+        {h.halal ? (
+          <>
+            <Text style={s.h2}>{noHalal}. Titik kritis halal eksipien</Text>
+            <Text style={{ marginBottom: 4 }}>{h.halal.ringkasan}</Text>
+            {h.halal.item.map((x, i) => (
+              <View key={i} style={[s.baris, s.sel]} wrap={false}>
+                <Text style={[s.lencana, { width: 110, backgroundColor: HALAL[x.status].bg, color: HALAL[x.status].fg }]}>{HALAL[x.status].teks}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontFamily: "Helvetica-Bold" }}>
+                    {x.nama}
+                    {x.draf ? <Text style={{ fontFamily: "Helvetica", color: "#556274" }}> (draf, belum diverifikasi)</Text> : null}
+                  </Text>
+                  {x.catatan ? <Text style={s.abu}>{x.catatan}</Text> : null}
+                  {x.status !== "risiko_rendah" ? <Text>{x.saran}</Text> : null}
+                  {x.alternatif.length > 0 ? <Text style={s.abu}>Alternatif yang tetap kompatibel: {x.alternatif.map((a) => a.nama).join("; ")}</Text> : null}
+                </View>
+              </View>
+            ))}
+            <Text style={[s.abu, { marginTop: 4, fontSize: 9 }]}>{h.halal.catatan}</Text>
+            {h.halal.draf ? <Text style={[s.abu, { fontSize: 9 }]}>{h.halal.catatan_draf}</Text> : null}
+          </>
+        ) : null}
+
+        {prod && rencana ? (
+          <>
+            <Text style={s.h2}>{noProduksi}. Rencana produksi (saran umum)</Text>
+            <Text style={{ fontFamily: "Helvetica-Bold" }}>Metode yang disarankan: {prod.saran.label}</Text>
+            {prod.saran.alasan.map((a, i) => (
+              <Text key={i}>• {a}</Text>
+            ))}
+            {prod.saran.perlu_data.map((a, i) => (
+              <Text key={i} style={s.abu}>
+                Perlu dilengkapi: {a}
+              </Text>
+            ))}
+            {rencana.peringatan.map((a, i) => (
+              <Text key={i} style={{ color: "#6B4E00" }}>
+                Perhatian: {a}
+              </Text>
+            ))}
+            <Text style={{ fontFamily: "Helvetica-Bold", marginTop: 6 }}>Prosedur dan urutan masuk bahan</Text>
+            {rencana.langkah.map((l, i) => (
+              <View key={i} style={{ marginBottom: 4 }} wrap={false}>
+                <Text style={{ fontFamily: "Helvetica-Bold" }}>
+                  {i + 1}. {l.judul}
+                </Text>
+                <Text>{l.rincian}</Text>
+                {l.bahan.map((b, j) => (
+                  <Text key={j} style={{ marginLeft: 12 }}>
+                    {String.fromCharCode(97 + j)}. {b.nama} ({b.peran})
+                    {b.mg_satuan != null ? ` · ${fmtBobot(b.mg_satuan)}/${satuan}` : ""}
+                    {b.g_batch != null ? ` · ${fmtBobot(b.g_batch * 1000)}/batch` : ""}
+                    {b.catatan ? ` · ${b.catatan}` : ""}
+                  </Text>
+                ))}
+                <Text style={[s.abu, { fontSize: 8 }]}>Rujukan: {l.sumber}</Text>
+              </View>
+            ))}
+            <Text style={{ fontFamily: "Helvetica-Bold", marginTop: 6 }}>Alat yang dibutuhkan</Text>
+            {rencana.alat.map((a, i) => (
+              <View key={i} style={[s.baris, s.sel]} wrap={false}>
+                <Text style={{ width: 95, color: "#556274" }}>{a.tahap}</Text>
+                <Text style={{ width: 170, fontFamily: "Helvetica-Bold" }}>{a.nama}</Text>
+                <Text style={{ flex: 1 }}>{a.fungsi}</Text>
+              </View>
+            ))}
+            <Text style={[s.abu, { marginTop: 4, fontSize: 9 }]}>{prod.catatan}</Text>
+            {prod.sumber.map((x, i) => (
+              <Text key={i} style={[s.abu, { fontSize: 9 }]}>
+                - {x}
+              </Text>
+            ))}
+          </>
+        ) : null}
+
+        <Text style={s.h2}>{noMatriks}. Matriks lengkap</Text>
         {h.pasangan.map((p, i) => (
           <View key={i} style={[s.baris, s.sel]} wrap={false}>
             <Lencana st={p.status} />
@@ -135,7 +227,7 @@ export function LaporanPdf({ rek }: { rek: Rekaman }) {
           </View>
         ))}
 
-        <Text style={s.h2}>5. Sumber</Text>
+        <Text style={s.h2}>{noSumber}. Sumber</Text>
         {sumber.size === 0 && <Text>Tidak ada sumber langsung yang dirujuk.</Text>}
         {[...sumber.values()].map((x, i) => (
           <Text key={i} style={{ marginBottom: 3 }}>
@@ -146,7 +238,7 @@ export function LaporanPdf({ rek }: { rek: Rekaman }) {
           </Text>
         ))}
 
-        <Text style={s.h2}>6. Batasan</Text>
+        <Text style={s.h2}>{noBatasan}. Batasan</Text>
         <Text>{h.disclaimer}</Text>
         <Text>Status hijau berarti tidak ditemukan indikasi risiko pada sumber yang tersedia, bukan berarti terbukti aman.</Text>
 

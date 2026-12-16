@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Langkah } from "@/components/langkah";
+import { LencanaHalal } from "@/components/halal";
 import { PemilihBahan } from "@/components/pemilih-bahan";
 import { api } from "@/lib/api";
 import { CONTOH_DEMO } from "@/lib/contoh";
 import { ambil, simpan } from "@/lib/penyimpanan";
-import type { BahanRingkas, FormulaMasuk } from "@/lib/tipe";
+import type { BahanRingkas, FormulaMasuk, SifatProses } from "@/lib/tipe";
 import { bobotPerBatch, bobotPerSatuan, fmtBobot, fmtJumlah, infoSatuan } from "@/lib/satuan";
 import { cn } from "@/lib/utils";
 
@@ -64,6 +65,7 @@ export function FormFormula() {
   const [batch, setBatch] = useState("");
   const [mode, setMode] = useState<ModeIsi>("persen");
   const [proses, setProses] = useState(false);
+  const [sifat, setSifat] = useState<SifatProses>(SIFAT_AWAL);
   const [galat, setGalat] = useState<string | null>(null);
 
   useEffect(() => {
@@ -80,6 +82,7 @@ export function FormFormula() {
       const u = infoSatuan(r.formula.bentuk_sediaan).unitInput;
       setBobot(teksAngka(r.formula.bobot_satuan_mg == null ? null : u === "g" ? r.formula.bobot_satuan_mg / 1000 : r.formula.bobot_satuan_mg));
       setBatch(r.formula.jumlah_batch == null ? "" : String(r.formula.jumlah_batch));
+      setSifat(r.formula.proses ?? SIFAT_AWAL);
       setBaris(
         r.formula.item.map((i, idx) =>
           baru(r.hasil?.item[idx]?.jenis === "zat_aktif" ? "zat_aktif" : "eksipien", i.bahan, i.nama, i.persen == null ? "" : String(i.persen).replace(".", ",")),
@@ -143,6 +146,7 @@ export function FormFormula() {
     setBentuk(c.bentuk_sediaan);
     setBobot(String(c.bobot_satuan_mg));
     setBatch(String(c.jumlah_batch));
+    setSifat(c.proses ?? SIFAT_AWAL);
     setBaris(c.item.map((it) => baru(it.jenis, it.bahan, it.nama, String(it.persen).replace(".", ","))));
     setLangkah(3);
   }
@@ -155,6 +159,7 @@ export function FormFormula() {
       bentuk_sediaan: bentuk,
       bobot_satuan_mg: bobotMg,
       jumlah_batch: jumlahBatch,
+      proses: bentuk === "tablet" ? sifat : null,
       // zat aktif selalu di urutan pertama agar matriks mudah dibaca
       item: [...terisi.filter((b) => b.jenis === "zat_aktif"), ...terisi.filter((b) => b.jenis === "eksipien")].map((b) => ({
         bahan: b.bahan,
@@ -316,6 +321,7 @@ export function FormFormula() {
               <Button variant="outline" className="self-start border-dashed border-primary/50 text-primary" onClick={() => tambah("zat_aktif")}>
                 <Plus /> Tambah zat aktif lain
               </Button>
+              {bentuk === "tablet" && <IsianSifat sifat={sifat} ubah={(x) => setSifat((s) => ({ ...s, ...x }))} />}
             </>
           )}
 
@@ -380,6 +386,7 @@ export function FormFormula() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <Ringkas label="Nama formula" nilai={nama.trim() || "Formula tanpa nama"} onUbah={() => setLangkah(0)} />
                 <Ringkas label="Bentuk sediaan" nilai={SEDIAAN.find((s) => s.nilai === bentuk)?.label ?? bentuk} onUbah={() => setLangkah(0)} />
+                {bentuk === "tablet" && <Ringkas label="Sifat zat aktif" nilai={ringkasSifat(sifat)} onUbah={() => setLangkah(1)} />}
                 <Ringkas label={satuan.labelBobot} nilai={bobotMg ? fmtBobot(bobotMg) : "Belum diisi"} onUbah={() => setLangkah(0)} />
                 <Ringkas
                   label="Ukuran batch"
@@ -460,6 +467,90 @@ export function FormFormula() {
 }
 
 const teksBobot = (mg: number | null) => (mg == null ? "–" : fmtBobot(mg));
+
+const SIFAT_AWAL: SifatProses = { tahan_panas: "tidak_tahu", tahan_lembap: "tidak_tahu", sifat_alir: "tidak_tahu" };
+
+const OPSI_SIFAT: { kunci: keyof SifatProses; judul: string; bantuan: string; opsi: { nilai: string; label: string }[] }[] = [
+  {
+    kunci: "tahan_panas",
+    judul: "Tahan panas?",
+    bantuan: "Misalnya stabil saat pengeringan granul di oven 50–60 °C.",
+    opsi: [
+      { nilai: "ya", label: "Ya" },
+      { nilai: "tidak", label: "Tidak" },
+      { nilai: "tidak_tahu", label: "Belum tahu" },
+    ],
+  },
+  {
+    kunci: "tahan_lembap",
+    judul: "Tahan lembap?",
+    bantuan: "Tidak terurai atau berubah saat terkena cairan pengikat atau air.",
+    opsi: [
+      { nilai: "ya", label: "Ya" },
+      { nilai: "tidak", label: "Tidak" },
+      { nilai: "tidak_tahu", label: "Belum tahu" },
+    ],
+  },
+  {
+    kunci: "sifat_alir",
+    judul: "Sifat alir serbuk",
+    bantuan: "Menurut USP <1174>: baik bila Indeks Carr ≤ 15 (Hausner ≤ 1,18); cukup 16–20 (1,19–1,25); buruk > 20 (> 1,25).",
+    opsi: [
+      { nilai: "baik", label: "Baik" },
+      { nilai: "cukup", label: "Cukup" },
+      { nilai: "buruk", label: "Buruk" },
+      { nilai: "tidak_tahu", label: "Belum diuji" },
+    ],
+  },
+];
+
+function ringkasSifat(s: SifatProses) {
+  const t = (v: string, ya: string, tidak: string) => (v === "ya" ? ya : v === "tidak" ? tidak : null);
+  const bagian = [
+    t(s.tahan_panas, "tahan panas", "tidak tahan panas"),
+    t(s.tahan_lembap, "tahan lembap", "tidak tahan lembap"),
+    s.sifat_alir === "tidak_tahu" ? null : `sifat alir ${s.sifat_alir}`,
+  ].filter(Boolean);
+  return bagian.length ? bagian.join(", ") : "Belum diisi";
+}
+
+function IsianSifat({ sifat, ubah }: { sifat: SifatProses; ubah: (x: Partial<SifatProses>) => void }) {
+  return (
+    <div className="flex flex-col gap-4 rounded-xl border bg-card p-4">
+      <div>
+        <p className="font-semibold">Sifat zat aktif untuk rencana produksi (opsional)</p>
+        <p className="text-sm text-muted-foreground">
+          Dipakai untuk menyarankan metode pembuatan tablet: kempa langsung, granulasi basah, atau granulasi kering. Pilih “Belum tahu” bila datanya belum ada.
+        </p>
+      </div>
+      {OPSI_SIFAT.map((o) => (
+        <fieldset key={o.kunci} className="flex flex-col gap-1.5">
+          <legend className="text-sm font-medium">{o.judul}</legend>
+          <div className="flex flex-wrap gap-2">
+            {o.opsi.map((p) => {
+              const aktif = sifat[o.kunci] === p.nilai;
+              return (
+                <button
+                  key={p.nilai}
+                  type="button"
+                  aria-pressed={aktif}
+                  onClick={() => ubah({ [o.kunci]: p.nilai } as Partial<SifatProses>)}
+                  className={cn(
+                    "rounded-full border px-3 py-1 text-sm transition-colors",
+                    aktif ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary hover:text-primary",
+                  )}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-muted-foreground">{o.bantuan}</p>
+        </fieldset>
+      ))}
+    </div>
+  );
+}
 
 function Judul({ ikon: Ikon, judul, ket }: { ikon: React.ElementType; judul: string; ket: string }) {
   return (
@@ -616,6 +707,14 @@ function DaftarBaris({
                     <span className="text-muted-foreground">· {jenis === "zat_aktif" ? "Kelas terapi" : "Fungsi"}: {info.kategori}</span>
                     {info.jenis !== jenis && (
                       <span className="text-[#8A5A00]">· tercatat sebagai {info.jenis === "zat_aktif" ? "zat aktif" : "eksipien"}</span>
+                    )}
+                    {info.jenis === "eksipien" && info.halal_status && (
+                      <>
+                        <LencanaHalal status={info.halal_status} />
+                        {info.halal_status === "titik_kritis" && (
+                          <span className="text-muted-foreground">Pastikan sertifikat halal pemasok. Alternatif nabati/sintetis muncul di hasil.</span>
+                        )}
+                      </>
                     )}
                   </>
                 ) : (

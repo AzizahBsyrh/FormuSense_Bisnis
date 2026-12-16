@@ -23,6 +23,10 @@ class Bahan:
     smiles: str | None
     sinonim: list[str] = field(default_factory=list)
     id: str | None = None
+    # Penanda titik kritis halal (draf kurator, bukan sertifikasi): titik_kritis | perlu_cek | risiko_rendah | belum_dinilai
+    halal_status: str = "belum_dinilai"
+    halal_catatan: str | None = None
+    halal_tinjauan: str = "belum_ditinjau"
 
 
 @dataclass
@@ -67,7 +71,11 @@ def sertakan_draf() -> bool:
 def dari_seed(path: Path = SEED) -> Basis:
     data = json.loads(path.read_text(encoding="utf-8"))
     bahan = {
-        b["kode"]: Bahan(kode=b["kode"], nama=b["nama"], jenis=b["jenis"], kategori=b["kategori"], smiles=b["smiles"], sinonim=b["sinonim"])
+        b["kode"]: Bahan(
+            kode=b["kode"], nama=b["nama"], jenis=b["jenis"], kategori=b["kategori"], smiles=b["smiles"], sinonim=b["sinonim"],
+            halal_status=b.get("halal_status") or "belum_dinilai", halal_catatan=b.get("halal_catatan"),
+            halal_tinjauan=b.get("halal_tinjauan") or "belum_ditinjau",
+        )
         for b in data["bahan"]
     }
     sumber = {s["kode"]: s for s in data["sumber"]}
@@ -91,7 +99,11 @@ def dari_supabase(token: str) -> Basis:
             r.raise_for_status()
             return r.json()
 
-        rows_bahan = get("bahan?select=id,kode,nama,jenis,kategori,smiles,sinonim(nama)")
+        try:
+            rows_bahan = get("bahan?select=id,kode,nama,jenis,kategori,smiles,halal_status,halal_catatan,halal_tinjauan,sinonim(nama)")
+        except httpx.HTTPStatusError:
+            # Database belum menjalankan migrasi 0004_halal.sql: tetap jalan tanpa penanda halal.
+            rows_bahan = get("bahan?select=id,kode,nama,jenis,kategori,smiles,sinonim(nama)")
         rows_sumber = get("sumber?select=id,kode,jenis,rujukan,tahun,doi,catatan")
         rows_sifat = get("sifat_reaktif_eksipien?select=eksipien_id,gugus_kode,jenis_reaksi,keterangan,sumber_id")
         rows_int = get(
@@ -106,6 +118,8 @@ def dari_supabase(token: str) -> Basis:
         r["kode"]: Bahan(
             id=r["id"], kode=r["kode"], nama=r["nama"], jenis=r["jenis"], kategori=r["kategori"] or "",
             smiles=r["smiles"], sinonim=[s["nama"] for s in r.get("sinonim") or []],
+            halal_status=r.get("halal_status") or "belum_dinilai", halal_catatan=r.get("halal_catatan"),
+            halal_tinjauan=r.get("halal_tinjauan") or "belum_ditinjau",
         )
         for r in rows_bahan
     }

@@ -35,7 +35,7 @@ Perintah lain:
 ## Menyiapkan Supabase
 
 1. Buat proyek baru di supabase.com (region Singapura paling dekat).
-2. Buka **SQL Editor**, jalankan isi `supabase/migrations/0001_skema_awal.sql`, lalu isi `supabase/seed.sql`.
+2. Buka **SQL Editor**, jalankan berurutan semua file di `supabase/migrations/` (0001 sampai 0004), lalu isi `supabase/seed.sql`.
 3. Di **Authentication → URL Configuration**, isi *Site URL* dengan alamat Vercel (atau `http://localhost:3000` saat pengembangan).
 4. Salin `.env.example` menjadi `.env.local`, lalu isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_URL`, dan `SUPABASE_ANON_KEY` dari **Project Settings → API**.
 5. Daftar akun lewat aplikasi, lalu jadikan admin lewat SQL Editor:
@@ -80,6 +80,16 @@ Setiap pasangan bahan dinilai berurutan; aturan pertama yang cocok yang dipakai.
 | 6 | Tidak ada temuan | Hijau, “bukan berarti terbukti aman” |
 
 Logika ada di `api/formusense/skrining.py`, pola SMARTS di `api/formusense/gugus.py`, dan semua kalimat penjelasan di `api/formusense/teks.py`. Frasa seperti “dijamin aman” atau “siap diproduksi” dicek otomatis oleh `tests/test_frasa_terlarang.py`.
+
+## Rencana produksi (tablet)
+
+Modul `api/formusense/produksi.py` menambahkan bagian **Rencana produksi** di halaman hasil dan PDF:
+
+- **Saran metode** (kempa langsung, granulasi basah, granulasi kering) dari pohon keputusan: proporsi zat aktif, sifat alir, serta ketahanan zat aktif terhadap panas dan lembap. Sifat ini diisi pengguna di langkah Zat aktif (boleh "Belum tahu").
+- **Urutan masuk bahan** per metode: pengenceran geometris (jumlah terkecil dulu), penghancur dibagi intra- dan ekstragranular, glidan di fase luar, pelincir paling akhir dengan waktu campur singkat. Jumlah per tablet dan per batch dihitung bila bobot dan batch diisi.
+- **Daftar alat** per tahap, mengikuti metode yang dipilih. Pengguna bisa melihat rencana metode lain.
+
+Rujukan: Modul FTSO Buku 1 (§3.2, §3.3, Topik 1) dan Buku 2 (§6.2, §6.3) Prodi Farmasi UII, serta Handbook of Pharmaceutical Excipients. Hasilnya berlabel "saran umum, bukan SOP". Tes: `tests/test_produksi.py`.
 
 ## Status data awal
 

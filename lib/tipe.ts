@@ -7,6 +7,34 @@ export type BahanRingkas = {
   kategori: string;
   sinonim: string[];
   ada_struktur: boolean;
+  /** Penanda titik kritis halal (hanya eksipien). Bukan sertifikasi halal. */
+  halal_status?: StatusHalal | null;
+};
+
+export type StatusHalal = "titik_kritis" | "perlu_cek" | "risiko_rendah" | "belum_dinilai";
+
+export type AlternatifHalal = { kode: string; nama: string; status: StatusHalal; label: string };
+
+export type ItemHalal = {
+  kode: string | null;
+  nama: string;
+  kategori: string | null;
+  status: StatusHalal;
+  label: string;
+  arti: string;
+  catatan: string | null;
+  saran: string;
+  draf: boolean;
+  alternatif: AlternatifHalal[];
+};
+
+export type PenandaHalal = {
+  jumlah: Record<StatusHalal, number>;
+  ringkasan: string;
+  item: ItemHalal[];
+  draf: boolean;
+  catatan: string;
+  catatan_draf: string;
 };
 
 export type ItemFormula = {
@@ -23,7 +51,43 @@ export type FormulaMasuk = {
   /** Jumlah satuan sediaan per batch (mis. 10.000 tablet). Opsional. */
   jumlah_batch?: number | null;
   item: ItemFormula[];
+  /** Sifat zat aktif untuk saran metode pembuatan tablet. Opsional. */
+  proses?: SifatProses | null;
 };
+
+export type Pilihan3 = "ya" | "tidak" | "tidak_tahu";
+export type SifatProses = {
+  tahan_panas: Pilihan3;
+  tahan_lembap: Pilihan3;
+  sifat_alir: "baik" | "cukup" | "buruk" | "tidak_tahu";
+};
+
+export type MetodeProduksi = "kempa_langsung" | "granulasi_basah" | "granulasi_kering";
+
+export type BahanLangkah = {
+  nama: string;
+  peran: string;
+  persen: number | null;
+  mg_satuan: number | null;
+  g_batch: number | null;
+  catatan: string | null;
+};
+
+export type LangkahProduksi = { judul: string; rincian: string; bahan: BahanLangkah[]; sumber: string };
+export type AlatProduksi = { nama: string; fungsi: string; tahap: string };
+
+export type RencanaProduksi =
+  | { tersedia: false; pesan: string }
+  | {
+      tersedia: true;
+      sifat: SifatProses;
+      saran: { metode: MetodeProduksi; label: string; alasan: string[]; perlu_data: string[] };
+      rencana: Record<MetodeProduksi, { label: string; langkah: LangkahProduksi[]; alat: AlatProduksi[]; peringatan: string[] }>;
+      ada_jumlah: boolean;
+      ada_batch: boolean;
+      catatan: string;
+      sumber: string[];
+    };
 
 export type SumberBukti = {
   kode?: string;
@@ -66,6 +130,8 @@ export type ItemHasil = {
   kategori: string | null;
   dikenali: boolean;
   gugus: string[];
+  halal_status?: StatusHalal;
+  halal_label?: string;
 };
 
 export type HasilSkrining = {
@@ -82,6 +148,10 @@ export type HasilSkrining = {
   item: ItemHasil[];
   pasangan: Pasangan[];
   prioritas_uji: string[];
+  /** Tidak ada pada hasil lama (sebelum fitur halal). */
+  halal?: PenandaHalal;
+  /** Tidak ada pada hasil lama (sebelum fitur rencana produksi). */
+  produksi?: RencanaProduksi;
 };
 
 export type Rekaman = {

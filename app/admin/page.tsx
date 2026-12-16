@@ -3,7 +3,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSesi } from "@/components/sesi";
 import { supabaseAktif } from "@/lib/supabase";
-import { Antrean, FormBahan, FormInteraksi, FormSumber, VersiData } from "./bagian";
+import { Antrean, FormBahan, FormInteraksi, FormSumber, HalalEksipien, VersiData } from "./bagian";
 
 export default function Admin() {
   const { siap, peran } = useSesi();
@@ -32,12 +32,14 @@ export default function Admin() {
           <TabsTrigger value="antrean">Antrean tinjauan</TabsTrigger>
           <TabsTrigger value="interaksi">Tambah interaksi</TabsTrigger>
           <TabsTrigger value="bahan">Bahan</TabsTrigger>
+          <TabsTrigger value="halal">Titik kritis halal</TabsTrigger>
           <TabsTrigger value="sumber">Sumber</TabsTrigger>
           {peran === "admin" && <TabsTrigger value="versi">Versi data</TabsTrigger>}
         </TabsList>
         <TabsContent value="antrean"><Antrean bolehTinjau={peran === "peninjau" || peran === "admin"} /></TabsContent>
         <TabsContent value="interaksi"><FormInteraksi /></TabsContent>
         <TabsContent value="bahan"><FormBahan /></TabsContent>
+        <TabsContent value="halal"><HalalEksipien bolehTinjau={peran === "peninjau" || peran === "admin"} /></TabsContent>
         <TabsContent value="sumber"><FormSumber /></TabsContent>
         {peran === "admin" && <TabsContent value="versi"><VersiData /></TabsContent>}
       </Tabs>

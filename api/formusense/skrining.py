@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from . import teks
 from .basis import Bahan, Basis
 from .gugus import GUGUS_BY_KODE, deteksi
+from .produksi import SifatProses, rencana_produksi
 
 BENTUK_DALAM_CAKUPAN = {"tablet"}
 URUTAN = {"merah": 0, "kuning": 1, "abu": 2, "hijau": 3}
@@ -26,6 +27,7 @@ class FormulaMasuk(BaseModel):
     bobot_satuan_mg: float | None = Field(None, gt=0, le=1_000_000, description="Bobot satu satuan sediaan (mis. 1 tablet) dalam mg")
     jumlah_batch: int | None = Field(None, gt=0, le=100_000_000, description="Jumlah satuan sediaan per batch")
     item: list[ItemMasuk] = Field(..., min_length=2, max_length=30)
+    proses: SifatProses | None = Field(None, description="Sifat zat aktif untuk saran metode pembuatan (opsional)")
 
 
 def _sumber_ringkas(basis: Basis, kode: str | None) -> dict | None:
@@ -60,6 +62,51 @@ def _risiko_terhadap(basis: Basis, kandidat: Bahan, zat: list[Bahan], draf: bool
         if _gugus_cocok(basis, za, kandidat) or _gugus_cocok(basis, kandidat, za):
             return True
     return False
+
+
+URUTAN_HALAL = {"titik_kritis": 0, "perlu_cek": 1, "belum_dinilai": 2, "risiko_rendah": 3}
+
+
+def _alternatif_halal(basis: Basis, b: Bahan, zat: list[Bahan], di_formula: set[str], draf: bool) -> list[dict]:
+    """Eksipien sefungsi yang umumnya nabati/sintetis dan tidak punya catatan risiko dengan zat aktif di formula."""
+    calon = [
+        c for c in basis.bahan.values()
+        if c.jenis == "eksipien" and c.kategori == b.kategori and c.kode not in di_formula
+        and c.halal_status in ("risiko_rendah", "perlu_cek") and not _risiko_terhadap(basis, c, zat, draf)
+    ]
+    calon.sort(key=lambda c: (URUTAN_HALAL[c.halal_status], c.nama))
+    return [{"kode": c.kode, "nama": c.nama, "status": c.halal_status, "label": teks.LABEL_HALAL[c.halal_status]} for c in calon[:3]]
+
+
+def penanda_halal(basis: Basis, item: list[dict], zat: list[Bahan], di_formula: set[str], draf: bool) -> dict:
+    daftar = []
+    for i in item:
+        if i["jenis"] == "zat_aktif":
+            continue
+        b: Bahan | None = i["bahan_obj"]
+        status = b.halal_status if b else "belum_dinilai"
+        if status not in teks.LABEL_HALAL:
+            status = "belum_dinilai"
+        daftar.append({
+            "kode": i["kode"], "nama": i["nama"], "kategori": i["kategori"], "status": status,
+            "label": teks.LABEL_HALAL[status], "arti": teks.ARTI_HALAL[status],
+            "catatan": (b.halal_catatan if b else None) or (None if b else teks.bahan_tak_dikenal_halal(i["nama"])),
+            "saran": teks.SARAN_HALAL[status],
+            "draf": (b.halal_tinjauan if b else "belum_ditinjau") == "belum_ditinjau",
+            "alternatif": _alternatif_halal(basis, b, zat, di_formula, draf) if b and status in ("titik_kritis", "perlu_cek") else [],
+        })
+        i["halal_status"] = status
+        i["halal_label"] = teks.LABEL_HALAL[status]
+    daftar.sort(key=lambda x: URUTAN_HALAL[x["status"]])
+    jumlah = {s: sum(x["status"] == s for x in daftar) for s in URUTAN_HALAL}
+    return {
+        "jumlah": jumlah,
+        "ringkasan": teks.ringkasan_halal(jumlah),
+        "item": daftar,
+        "draf": any(x["draf"] for x in daftar),
+        "catatan": teks.CATATAN_HALAL,
+        "catatan_draf": teks.DRAF_HALAL,
+    }
 
 
 def nilai_pasangan(basis: Basis, a: dict, b: dict, bentuk: str, draf: bool) -> dict:
@@ -206,6 +253,8 @@ def skrining(basis: Basis, f: FormulaMasuk, draf: bool) -> dict:
                 terlihat.add(u)
                 prioritas.append(u)
 
+    halal = penanda_halal(basis, item, zat, di_formula, draf)
+    produksi = rencana_produksi(item, bentuk, f.bobot_satuan_mg, f.jumlah_batch, f.proses)
     for i in item:
         i.pop("bahan_obj")
     return {
@@ -222,4 +271,6 @@ def skrining(basis: Basis, f: FormulaMasuk, draf: bool) -> dict:
         "item": item,
         "pasangan": pasangan,
         "prioritas_uji": prioritas,
+        "halal": halal,
+        "produksi": produksi,
     }

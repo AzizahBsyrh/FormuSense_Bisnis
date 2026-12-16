@@ -1,9 +1,13 @@
+import type { SifatProses } from "@/lib/tipe";
+
 /** Formula untuk skenario demo (lihat dokumen rekomendasi stack, bagian Skenario demo). */
 export const CONTOH_DEMO: {
   nama: string;
   bentuk_sediaan: string;
   bobot_satuan_mg: number;
   jumlah_batch: number;
+  /** Sifat zat aktif untuk rencana produksi (opsional). */
+  proses?: SifatProses;
   item: { bahan: string | null; nama: string; persen: number; jenis: "zat_aktif" | "eksipien" }[];
 }[] = [
   {
@@ -24,6 +28,8 @@ export const CONTOH_DEMO: {
     bentuk_sediaan: "tablet",
     bobot_satuan_mg: 200, // 40 % = 80 mg asetosal
     jumlah_batch: 10000,
+    // Asetosal terhidrolisis di udara lembap (Farmakope Indonesia), jadi tidak tahan lembap.
+    proses: { tahan_panas: "tidak_tahu", tahan_lembap: "tidak", sifat_alir: "tidak_tahu" },
     item: [
       { bahan: "asetosal", nama: "Asetosal (asam asetilsalisilat)", persen: 40, jenis: "zat_aktif" },
       { bahan: "laktosa_monohidrat", nama: "Laktosa monohidrat", persen: 35, jenis: "eksipien" },

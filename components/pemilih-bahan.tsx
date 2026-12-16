@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { LencanaHalal } from "@/components/halal";
 import { Input } from "@/components/ui/input";
 import type { BahanRingkas } from "@/lib/tipe";
 import { cn } from "@/lib/utils";
@@ -98,8 +99,11 @@ export function PemilihBahan({
               className={cn("flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2 text-sm", i === sorot && "bg-accent")}
             >
               <span>{b.nama}</span>
-              <span className="text-xs text-muted-foreground">
-                {b.jenis === "zat_aktif" ? "Zat aktif" : "Eksipien"} · {b.kategori}
+              <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+                {b.jenis === "eksipien" && b.halal_status && b.halal_status !== "risiko_rendah" && <LencanaHalal status={b.halal_status} ringkas />}
+                <span>
+                  {b.jenis === "zat_aktif" ? "Zat aktif" : "Eksipien"} · {b.kategori}
+                </span>
               </span>
             </li>
           ))}
