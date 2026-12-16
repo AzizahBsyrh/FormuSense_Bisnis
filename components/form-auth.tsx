@@ -40,9 +40,10 @@ export function FormAuth({ jenis }: { jenis: "masuk" | "daftar" }) {
         setProses(false);
         return setGalat("Email atau kata sandi salah.");
       }
-      // Tombol tetap "Memproses…" sampai halaman tujuan terbuka. Cukup satu navigasi:
-      // push lalu refresh membuat server dimintai dua kali dan perpindahan halaman tertunda.
-      router.replace(tujuanAman(params.get("lanjut")));
+      // Muat penuh halaman tujuan (bukan navigasi router): server langsung membaca cookie sesi
+      // yang baru, dan perpindahan tidak bisa tertahan di halaman masuk. Tombol tetap
+      // "Memproses…" sampai halaman tujuan terbuka.
+      window.location.assign(tujuanAman(params.get("lanjut")));
     } else {
       const { data, error } = await sb.auth.signUp({
         email,
@@ -54,7 +55,7 @@ export function FormAuth({ jenis }: { jenis: "masuk" | "daftar" }) {
         return setGalat(error.message);
       }
       if (data.session) {
-        router.replace("/formula/baru");
+        window.location.assign("/formula/baru");
       } else {
         setProses(false);
         setInfo("Akun dibuat. Buka email Anda dan klik tautan konfirmasi, lalu masuk.");

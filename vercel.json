@@ -5,5 +5,8 @@
       "maxDuration": 30,
       "excludeFiles": "{.next/**,node_modules/**,.venv/**,tests/**,scripts/**,supabase/**,public/**,app/**,components/**,lib/**}"
     }
-  }
+  },
+  "regions": [
+    "sin1"
+  ]
 }
