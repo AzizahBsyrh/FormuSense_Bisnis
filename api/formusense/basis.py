@@ -68,6 +68,13 @@ def sertakan_draf() -> bool:
     return nilai.lower() in {"1", "true", "ya", "yes"}
 
 
+def kategori_baku(kategori: str | None, kode: str) -> str:
+    """Nama lama "Pelicin" (sebelum migrasi 0005) dibaca sebagai "Lubricant", talk sebagai "Glidan"."""
+    if (kategori or "").lower() != "pelicin":
+        return kategori or ""
+    return "Glidan" if kode == "talk" else "Lubricant"
+
+
 def dari_seed(path: Path = SEED) -> Basis:
     data = json.loads(path.read_text(encoding="utf-8"))
     bahan = {
@@ -116,7 +123,7 @@ def dari_supabase(token: str) -> Basis:
     sumber_id = {r["id"]: r["kode"] for r in rows_sumber}
     bahan = {
         r["kode"]: Bahan(
-            id=r["id"], kode=r["kode"], nama=r["nama"], jenis=r["jenis"], kategori=r["kategori"] or "",
+            id=r["id"], kode=r["kode"], nama=r["nama"], jenis=r["jenis"], kategori=kategori_baku(r["kategori"], r["kode"]),
             smiles=r["smiles"], sinonim=[s["nama"] for s in r.get("sinonim") or []],
             halal_status=r.get("halal_status") or "belum_dinilai", halal_catatan=r.get("halal_catatan"),
             halal_tinjauan=r.get("halal_tinjauan") or "belum_ditinjau",

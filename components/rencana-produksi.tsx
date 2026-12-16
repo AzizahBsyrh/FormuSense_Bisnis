@@ -10,7 +10,7 @@ const URUTAN_METODE: MetodeProduksi[] = ["kempa_langsung", "granulasi_basah", "g
 const pct = (n: number | null) => (n == null ? "–" : `${n.toLocaleString("id-ID", { maximumFractionDigits: 2 })} %`);
 
 /**
- * Rencana produksi tablet: saran metode, urutan masuk bahan, dan daftar alat.
+ * Rencana produksi tablet: saran metode, urutan masuk bahan, alat per langkah, dan ringkasan alat.
  * Ini saran umum dari modul praktikum, bukan SOP. Pengguna bebas melihat rencana metode lain.
  */
 export function BagianProduksi({ produksi }: { produksi: RencanaProduksi }) {
@@ -38,7 +38,7 @@ export function BagianProduksi({ produksi }: { produksi: RencanaProduksi }) {
           <h2 id="judul-produksi" className="flex items-center gap-2 text-lg font-semibold">
             <Factory className="size-5 text-primary" /> Rencana produksi
           </h2>
-          <p className="text-sm text-muted-foreground">Saran metode pembuatan, urutan masuk bahan, dan alat yang dibutuhkan.</p>
+          <p className="text-sm text-muted-foreground">Saran metode pembuatan, urutan masuk bahan, dan alat yang dipakai di tiap langkah.</p>
         </div>
         <span className="rounded-full border border-[#F0DDA0] bg-[#FFF4D6] px-3 py-1 text-xs font-semibold text-[#6B4E00]">Saran umum, bukan SOP</span>
       </div>
@@ -52,16 +52,6 @@ export function BagianProduksi({ produksi }: { produksi: RencanaProduksi }) {
             <li key={a}>{a}</li>
           ))}
         </ul>
-        {produksi.saran.perlu_data.length > 0 && (
-          <div className="mt-1 text-sm">
-            <p className="font-medium">Data yang perlu dilengkapi agar saran lebih tepat:</p>
-            <ul className="flex list-disc flex-col gap-0.5 pl-5 text-muted-foreground">
-              {produksi.saran.perlu_data.map((a) => (
-                <li key={a}>{a}</li>
-              ))}
-            </ul>
-          </div>
-        )}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -109,6 +99,24 @@ export function BagianProduksi({ produksi }: { produksi: RencanaProduksi }) {
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <p className="font-medium">{l.judul}</p>
                 <p className="text-sm leading-relaxed">{l.rincian}</p>
+                {l.alat && l.alat.length > 0 && (
+                  <div className="rounded-lg border border-primary/15 bg-secondary/40 px-3 py-2">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+                      <Wrench className="size-3.5" aria-hidden /> Alat yang dipakai
+                    </p>
+                    <ul className="mt-1 flex flex-col gap-0.5 text-sm">
+                      {l.alat.map((a) => (
+                        <li key={a.nama} className="flex gap-1.5">
+                          <span aria-hidden className="text-muted-foreground">•</span>
+                          <span>
+                            <span className="font-medium">{a.nama}</span>
+                            <span className="text-muted-foreground">: {a.guna}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 {l.bahan.length > 0 && (
                   <div className="overflow-x-auto rounded-lg border">
                     <table className="w-full text-sm">
@@ -149,7 +157,7 @@ export function BagianProduksi({ produksi }: { produksi: RencanaProduksi }) {
 
       <div className="flex flex-col gap-3">
         <h3 className="flex items-center gap-2 font-semibold">
-          <Wrench className="size-4 text-primary" /> Alat yang dibutuhkan
+          <Wrench className="size-4 text-primary" /> Ringkasan semua alat
         </h3>
         <div className="overflow-x-auto rounded-lg border">
           <table className="w-full text-sm">

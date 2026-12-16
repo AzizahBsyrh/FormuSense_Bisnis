@@ -1,6 +1,6 @@
 import { Document, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { Rekaman, Status, StatusHalal } from "@/lib/tipe";
-import { labelSediaan } from "@/lib/tipe";
+import { labelKategori, labelSediaan } from "@/lib/tipe";
 import { bobotPerBatch, bobotPerSatuan, fmtBobot, infoSatuan, teksUkuran } from "@/lib/satuan";
 
 const WARNA: Record<Status, { bg: string; fg: string }> = {
@@ -100,7 +100,7 @@ export function LaporanPdf({ rek }: { rek: Rekaman }) {
                 <Text style={{ color: HALAL[it.halal_status].fg }}> · {HALAL[it.halal_status].teks.toLowerCase()}</Text>
               ) : null}
             </Text>
-            <Text style={{ width: 90, color: "#556274" }}>{it.jenis === "zat_aktif" ? "Zat aktif" : it.kategori ?? "-"}</Text>
+            <Text style={{ width: 90, color: "#556274" }}>{it.jenis === "zat_aktif" ? "Zat aktif" : labelKategori(it.kategori, it.kode) || "-"}</Text>
             <Text style={{ width: 50, textAlign: "right" }}>{it.persen == null ? "-" : `${it.persen.toLocaleString("id-ID")}%`}</Text>
             {bobotMg ? (
               <Text style={{ width: 70, textAlign: "right" }}>{it.persen == null ? "-" : fmtBobot(bobotPerSatuan(it.persen, bobotMg)!)}</Text>
@@ -171,11 +171,6 @@ export function LaporanPdf({ rek }: { rek: Rekaman }) {
             {prod.saran.alasan.map((a, i) => (
               <Text key={i}>• {a}</Text>
             ))}
-            {prod.saran.perlu_data.map((a, i) => (
-              <Text key={i} style={s.abu}>
-                Perlu dilengkapi: {a}
-              </Text>
-            ))}
             {rencana.peringatan.map((a, i) => (
               <Text key={i} style={{ color: "#6B4E00" }}>
                 Perhatian: {a}
@@ -196,10 +191,13 @@ export function LaporanPdf({ rek }: { rek: Rekaman }) {
                     {b.catatan ? ` · ${b.catatan}` : ""}
                   </Text>
                 ))}
+                {l.alat && l.alat.length > 0 ? (
+                  <Text style={{ marginLeft: 12, color: "#334155" }}>Alat: {l.alat.map((a) => a.nama).join("; ")}</Text>
+                ) : null}
                 <Text style={[s.abu, { fontSize: 8 }]}>Rujukan: {l.sumber}</Text>
               </View>
             ))}
-            <Text style={{ fontFamily: "Helvetica-Bold", marginTop: 6 }}>Alat yang dibutuhkan</Text>
+            <Text style={{ fontFamily: "Helvetica-Bold", marginTop: 6 }}>Ringkasan semua alat</Text>
             {rencana.alat.map((a, i) => (
               <View key={i} style={[s.baris, s.sel]} wrap={false}>
                 <Text style={{ width: 95, color: "#556274" }}>{a.tahap}</Text>

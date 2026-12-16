@@ -56,12 +56,12 @@ EKSIPIEN = [
     ("natrium_amilum_glikolat", "Natrium amilum glikolat", "Penghancur", ["Sodium starch glycolate", "Natrium pati glikolat", "Explotab", "SSG"], ""),
     ("kroskarmelosa_na", "Kroskarmelosa natrium", "Penghancur", ["Croscarmellose sodium", "Ac-Di-Sol"], ""),
     ("krospovidon", "Krospovidon", "Penghancur", ["Crospovidone"], ""),
-    ("magnesium_stearat", "Magnesium stearat", "Pelicin", ["Magnesium stearate", "Mg stearat"], "CCCCCCCCCCCCCCCCCC(=O)[O-].CCCCCCCCCCCCCCCCCC(=O)[O-].[Mg+2]"),
-    ("asam_stearat", "Asam stearat", "Pelicin", ["Stearic acid"], "CCCCCCCCCCCCCCCCCC(=O)O"),
-    ("talk", "Talk", "Pelicin", ["Talc", "Talkum"], ""),
-    ("natrium_stearil_fumarat", "Natrium stearil fumarat", "Pelicin", ["Sodium stearyl fumarate", "Pruv"], "CCCCCCCCCCCCCCCCCCOC(=O)/C=C/C(=O)[O-].[Na+]"),
+    ("magnesium_stearat", "Magnesium stearat", "Lubricant", ["Magnesium stearate", "Mg stearat"], "CCCCCCCCCCCCCCCCCC(=O)[O-].CCCCCCCCCCCCCCCCCC(=O)[O-].[Mg+2]"),
+    ("asam_stearat", "Asam stearat", "Lubricant", ["Stearic acid"], "CCCCCCCCCCCCCCCCCC(=O)O"),
+    ("talk", "Talk", "Glidan", ["Talc", "Talkum"], ""),
+    ("natrium_stearil_fumarat", "Natrium stearil fumarat", "Lubricant", ["Sodium stearyl fumarate", "Pruv"], "CCCCCCCCCCCCCCCCCCOC(=O)/C=C/C(=O)[O-].[Na+]"),
     ("silikon_dioksida_koloidal", "Koloidal silikon dioksida", "Glidan", ["Colloidal silicon dioxide", "Aerosil", "Silika koloidal"], ""),
-    ("peg_6000", "PEG 6000", "Pelicin", ["Polyethylene glycol 6000", "Makrogol 6000", "Polietilen glikol 6000"], ""),
+    ("peg_6000", "PEG 6000", "Lubricant", ["Polyethylene glycol 6000", "Makrogol 6000", "Polietilen glikol 6000"], ""),
     ("natrium_lauril_sulfat", "Natrium lauril sulfat", "Pembasah", ["Sodium lauryl sulfate", "SLS", "Natrium dodesil sulfat"], "CCCCCCCCCCCCOS(=O)(=O)[O-].[Na+]"),
     ("asam_sitrat", "Asam sitrat", "Pengasam", ["Citric acid"], "OC(=O)CC(O)(CC(=O)O)C(=O)O"),
     ("aspartam", "Aspartam", "Pemanis", ["Aspartame"], "COC(=O)C(Cc1ccccc1)NC(=O)C(N)CC(=O)O"),
@@ -168,7 +168,7 @@ SIFAT = [
 INTERAKSI_KHUSUS = [
     ("amlodipin_besilat", "laktosa_monohidrat", "eksperimen_langsung", "risiko", "Reaksi Maillard pada gugus amina primer amlodipin", "Terbentuk produk degradasi dan perubahan warna", "Campuran biner, kondisi dipercepat (isi detail dari artikel)", "abdoh_2004"),
     ("asetosal", "magnesium_stearat", "handbook", "risiko", "Hidrolisis ester asetosal dipercepat lingkungan basa", "Kadar asetosal turun, terbentuk asam salisilat dan asam asetat", "Pernyataan inkompatibilitas di monografi", "hpe_mg_stearat"),
-    ("asetosal", "magnesium_stearat", "eksperimen_langsung", "risiko", "Hidrolisis asetosal dengan pelicin", "Laju hidrolisis asetosal meningkat", "Suspensi berair dengan pelicin tablet (isi detail dari artikel)", "kornblum_1967"),
+    ("asetosal", "magnesium_stearat", "eksperimen_langsung", "risiko", "Hidrolisis asetosal dengan lubricant", "Laju hidrolisis asetosal meningkat", "Suspensi berair dengan lubricant tablet (isi detail dari artikel)", "kornblum_1967"),
     ("ibuprofen", "magnesium_oksida", "eksperimen_langsung", "risiko", "Reaksi asam-basa dalam keadaan padat membentuk garam magnesium", "Sifat fisik dan pelepasan ibuprofen berubah", "Campuran biner padat (isi detail dari artikel)", "kararli_1989"),
 ]
 

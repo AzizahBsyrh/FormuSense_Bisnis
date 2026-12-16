@@ -46,9 +46,10 @@ def test_pohon_keputusan(sifat, proporsi, harapan):
     assert saran_metode(SifatProses(**sifat), proporsi)["metode"] == harapan
 
 
-def test_data_kurang_diminta():
+def test_tanpa_daftar_data_kurang():
+    # Bagian "Data yang perlu dilengkapi" dihapus atas permintaan tim (16 Des 2026).
     s = saran_metode(SifatProses(), None)
-    assert len(s["perlu_data"]) == 3
+    assert "perlu_data" not in s and s["metode"] == "kempa_langsung"
 
 
 def test_urutan_granulasi_basah(basis):
@@ -57,13 +58,13 @@ def test_urutan_granulasi_basah(basis):
     assert p["saran"]["metode"] == "granulasi_basah"
     langkah = p["rencana"]["granulasi_basah"]["langkah"]
     judul = [x["judul"] for x in langkah]
-    # fase dalam -> larutan pengikat -> ... -> fase luar -> pelincir terakhir -> cetak
+    # fase dalam -> larutan pengikat -> ... -> fase luar -> lubricant terakhir -> cetak
     assert judul.index("Pencampuran fase dalam") < judul.index("Pembuatan larutan pengikat") < judul.index("Pencampuran fase luar")
-    assert judul.index("Pencampuran fase luar") < judul.index("Penambahan pelincir (paling akhir)") < judul.index("Pencetakan tablet")
+    assert judul.index("Pencampuran fase luar") < judul.index("Penambahan lubricant (paling akhir)") < judul.index("Pencetakan tablet")
     dalam = [b["nama"] for b in langkah[judul.index("Pencampuran fase dalam")]["bahan"]]
     assert dalam[0] == "Amlodipin besilat"  # jumlah terkecil masuk lebih dulu
     assert "Talk" in [b["nama"] for b in langkah[judul.index("Pencampuran fase luar")]["bahan"]]
-    pelincir = langkah[judul.index("Penambahan pelincir (paling akhir)")]["bahan"]
+    pelincir = langkah[judul.index("Penambahan lubricant (paling akhir)")]["bahan"]
     assert [b["nama"] for b in pelincir] == ["Magnesium stearat"]
     # penghancur dibagi dua: 4% x 200 mg / 2 = 4 mg, x 500 tablet = 2 g
     ssg = [b for b in langkah[judul.index("Pencampuran fase dalam")]["bahan"] if b["peran"] == "penghancur"][0]
@@ -85,7 +86,7 @@ def test_peringatan_tanpa_pengikat(basis):
     ])
     p = skrining(basis, f, True)["produksi"]
     teks = " ".join(p["rencana"]["granulasi_basah"]["peringatan"])
-    assert "belum punya pengikat" in teks and "belum punya penghancur" in teks and "belum punya pelincir" in teks
+    assert "belum punya pengikat" in teks and "belum punya penghancur" in teks and "belum punya lubricant" in teks
 
 
 def test_bukan_tablet(basis):
@@ -113,3 +114,28 @@ def test_amilum_jadi_penghancur_bila_tak_ada_lain(basis):
     p = skrining(basis, f, True)["produksi"]
     assert p["saran"]["metode"] == "granulasi_kering"
     assert not any("penghancur" in x for x in p["rencana"]["granulasi_kering"]["peringatan"])
+
+
+def test_alat_per_langkah(basis):
+    p = skrining(basis, formula(), True)["produksi"]
+    for m, r in p["rencana"].items():
+        for l in r["langkah"]:
+            assert l["alat"], f"{m}: langkah '{l['judul']}' belum punya alat"
+            assert all(a["nama"] and a["guna"] for a in l["alat"])
+    def alat(m, judul):
+        return " | ".join(a["nama"] for l in p["rencana"][m]["langkah"] if l["judul"] == judul for a in l["alat"])
+    assert "Timbangan analitik" in alat("kempa_langsung", "Penimbangan")
+    assert "V-mixer" in alat("kempa_langsung", "Pencampuran utama (pengenceran geometris)")
+    assert "mesh 12" in alat("granulasi_basah", "Pengayakan basah")
+    assert "Oven" in alat("granulasi_basah", "Pengeringan")
+    assert "Roller compactor" in alat("granulasi_kering", "Kompaksi")
+    assert "Oven" not in " ".join(alat("kempa_langsung", l["judul"]) for l in p["rencana"]["kempa_langsung"]["langkah"])
+
+
+def test_kategori_lama_pelicin_dibaca_sebagai_lubricant_dan_glidan():
+    from formusense.basis import kategori_baku
+
+    assert kategori_baku("Pelicin", "magnesium_stearat") == "Lubricant"
+    assert kategori_baku("Pelicin", "talk") == "Glidan"
+    assert kategori_baku("Pengisi", "mcc") == "Pengisi"
+    assert kategori_baku(None, "x") == ""

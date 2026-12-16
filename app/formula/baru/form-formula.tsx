@@ -11,8 +11,9 @@ import { LencanaHalal } from "@/components/halal";
 import { PemilihBahan } from "@/components/pemilih-bahan";
 import { api } from "@/lib/api";
 import { CONTOH_DEMO } from "@/lib/contoh";
+import { isiKadar, SUMBER_KADAR, teksKadarLazim } from "@/lib/kadar-lazim";
 import { ambil, simpan } from "@/lib/penyimpanan";
-import type { BahanRingkas, FormulaMasuk, SifatProses } from "@/lib/tipe";
+import { labelKategori, type BahanRingkas, type FormulaMasuk, type SifatProses } from "@/lib/tipe";
 import { bobotPerBatch, bobotPerSatuan, fmtBobot, fmtJumlah, infoSatuan } from "@/lib/satuan";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +50,7 @@ const EKSIPIEN_UMUM: Record<string, string[]> = {
   Pengisi: ["laktosa_monohidrat", "mcc", "manitol", "dikalsium_fosfat"],
   Pengikat: ["povidon", "hpmc", "pati_pregelatinasi"],
   Penghancur: ["natrium_amilum_glikolat", "kroskarmelosa_na", "krospovidon"],
-  Pelicin: ["magnesium_stearat", "talk", "natrium_stearil_fumarat"],
+  "Lubricant/Glidan": ["magnesium_stearat", "talk", "natrium_stearil_fumarat"],
 };
 
 export function FormFormula() {
@@ -67,6 +68,7 @@ export function FormFormula() {
   const [proses, setProses] = useState(false);
   const [sifat, setSifat] = useState<SifatProses>(SIFAT_AWAL);
   const [galat, setGalat] = useState<string | null>(null);
+  const [pesanIsi, setPesanIsi] = useState<string[] | null>(null);
 
   useEffect(() => {
     api.bahan().then((r) => setDaftar(r.bahan)).catch((e: Error) => setGalatMuat(e.message));
@@ -128,6 +130,16 @@ export function FormFormula() {
     return teksAngka(bobotPerSatuan(angka(b.persen), bobotMg), 3);
   }
   const eksOk = eks.some((b) => b.nama.trim());
+
+  /** Isi kadar eksipien otomatis: kadar lazim untuk kolom kosong (bila isiSaran), lalu pengisi mengambil sisa hingga 100 %. */
+  function isiOtomatis(isiSaran: boolean) {
+    const h = isiKadar(
+      baris.map((b) => ({ kunci: b.kunci, jenis: b.jenis, bahan: b.bahan, nama: b.nama, persen: angka(b.persen) })),
+      isiSaran,
+    );
+    setBaris((bs) => bs.map((b) => (h.persen.has(b.kunci) ? { ...b, persen: teksAngka(h.persen.get(b.kunci)!), mg: undefined } : b)));
+    setPesanIsi(h.pesan);
+  }
 
   function ubah(kunci: number, perubahan: Partial<Baris>) {
     setBaris((bs) => bs.map((b) => (b.kunci === kunci ? { ...b, ...perubahan } : b)));
@@ -330,7 +342,7 @@ export function FormFormula() {
               <Judul
                 ikon={Beaker}
                 judul="Eksipien"
-                ket="Eksipien adalah bahan tambahan tanpa khasiat obat, seperti pengisi, pengikat, penghancur, dan pelicin."
+                ket="Eksipien adalah bahan tambahan tanpa khasiat obat, seperti pengisi, pengikat, penghancur, dan lubricant/glidan."
               />
               <DaftarBaris
                 jenis="eksipien"
@@ -347,6 +359,8 @@ export function FormFormula() {
                 nilaiJumlah={nilaiJumlah}
                 ubahJumlah={ubahJumlah}
                 keInfo={() => setLangkah(0)}
+                isiOtomatis={isiOtomatis}
+                pesanIsi={pesanIsi}
               />
               <Button variant="outline" className="self-start border-dashed border-primary/50 text-primary" onClick={() => tambah("eksipien")}>
                 <Plus /> Tambah eksipien
@@ -355,7 +369,7 @@ export function FormFormula() {
                 <p className="text-sm font-semibold">Tambah cepat eksipien yang umum dipakai</p>
                 {Object.entries(EKSIPIEN_UMUM).map(([fungsi, kode]) => (
                   <div key={fungsi} className="flex flex-wrap items-center gap-2">
-                    <span className="w-24 text-xs font-medium text-muted-foreground">{fungsi}</span>
+                    <span className="w-28 text-xs font-medium text-muted-foreground">{fungsi}</span>
                     {kode
                       .map((k) => peta.get(k))
                       .filter((b): b is BahanRingkas => Boolean(b))
@@ -413,7 +427,7 @@ export function FormFormula() {
                           {!b.bahan && <span className="ml-2 rounded-full bg-abu/50 px-2 py-0.5 text-xs">tidak ada di basis data</span>}
                         </td>
                         <td className="px-4 py-2.5">
-                          <Peran jenis={b.jenis} fungsi={b.bahan ? peta.get(b.bahan)?.kategori : undefined} />
+                          <Peran jenis={b.jenis} fungsi={b.bahan ? labelKategori(peta.get(b.bahan)?.kategori, b.bahan) : undefined} />
                         </td>
                         <td className="px-4 py-2.5 text-right tabular-nums">{angka(b.persen) == null ? "–" : `${fmt(angka(b.persen)!)} %`}</td>
                         {bobotMg && <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">{teksBobot(bobotPerSatuan(angka(b.persen), bobotMg))}</td>}
@@ -606,6 +620,8 @@ function DaftarBaris({
   nilaiJumlah,
   ubahJumlah,
   keInfo,
+  isiOtomatis,
+  pesanIsi,
 }: {
   jenis: Jenis;
   baris: Baris[];
@@ -621,6 +637,8 @@ function DaftarBaris({
   nilaiJumlah: (b: Baris) => string;
   ubahJumlah: (k: number, teks: string) => void;
   keInfo: () => void;
+  isiOtomatis?: (isiSaran: boolean) => void;
+  pesanIsi?: string[] | null;
 }) {
   const label = jenis === "zat_aktif" ? "Zat aktif" : "Eksipien";
   const unit = mode === "mg" ? "mg" : "%";
@@ -658,6 +676,31 @@ function DaftarBaris({
           ))}
         </div>
       </div>
+      {isiOtomatis && (
+        <div className="flex flex-col gap-2 rounded-xl border border-primary/25 bg-secondary/40 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" size="sm" onClick={() => isiOtomatis(true)} disabled={!baris.some((b) => b.nama.trim())}>
+              <Sparkles /> Isi kadar lazim
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => isiOtomatis(false)} disabled={!baris.some((b) => b.nama.trim())}>
+              <Scale /> Pengisi ambil sisa
+            </Button>
+            <span className="text-xs font-medium text-[#8A5A00]">Saran awal, sesuaikan dengan formula.</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Kolom yang masih kosong diisi kadar lazim per fungsi (draf, menunggu verifikasi tim), kolom yang sudah terisi tidak diubah. Pengisi lalu mengambil sisa agar total
+            100 %; bila ada lebih dari satu pengisi, sisanya dibagi menurut perbandingan (mis. laktosa : MCC = 2 : 1).
+          </p>
+          {pesanIsi && pesanIsi.length > 0 && (
+            <ul role="status" className="flex flex-col gap-0.5 border-t border-primary/15 pt-2 text-xs text-secondary-foreground">
+              {pesanIsi.map((p) => (
+                <li key={p}>• {p}</li>
+              ))}
+            </ul>
+          )}
+          <p className="text-[11px] text-muted-foreground">Acuan: {SUMBER_KADAR}</p>
+        </div>
+      )}
       <div className="hidden grid-cols-[1fr_150px_40px] gap-3 px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase sm:grid">
         <span>Nama {label.toLowerCase()}</span>
         <span>{mode === "mg" ? `Jumlah (mg/${satuan})` : "Jumlah (% b/b)"}</span>
@@ -704,7 +747,8 @@ function DaftarBaris({
                     <span className="inline-flex items-center gap-1 text-hijau">
                       <CircleCheck className="size-3.5" /> Ada di basis data
                     </span>
-                    <span className="text-muted-foreground">· {jenis === "zat_aktif" ? "Kelas terapi" : "Fungsi"}: {info.kategori}</span>
+                    <span className="text-muted-foreground">· {jenis === "zat_aktif" ? "Kelas terapi" : "Fungsi"}: {labelKategori(info.kategori, info.kode)}</span>
+                    {jenis === "eksipien" && teksKadarLazim(info.kode) && <span className="text-muted-foreground">· {teksKadarLazim(info.kode)}</span>}
                     {info.jenis !== jenis && (
                       <span className="text-[#8A5A00]">· tercatat sebagai {info.jenis === "zat_aktif" ? "zat aktif" : "eksipien"}</span>
                     )}
@@ -781,7 +825,7 @@ function Samping({
               <span className="size-3 shrink-0 rounded-sm" style={{ background: WARNA_BATANG[Math.min(i, WARNA_BATANG.length - 1)] }} />
               <span className="min-w-0 flex-1 truncate">
                 {b.nama}
-                <span className="ml-1 text-xs text-muted-foreground">{b.jenis === "zat_aktif" ? "zat aktif" : b.bahan ? peta.get(b.bahan)?.kategori.toLowerCase() : "eksipien"}</span>
+                <span className="ml-1 text-xs text-muted-foreground">{b.jenis === "zat_aktif" ? "zat aktif" : b.bahan ? labelKategori(peta.get(b.bahan)?.kategori, b.bahan).toLowerCase() : "eksipien"}</span>
               </span>
               <span className="text-right tabular-nums text-muted-foreground">
                 {angka(b.persen) == null ? "–" : `${fmt(angka(b.persen)!)} %`}

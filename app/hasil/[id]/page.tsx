@@ -12,7 +12,7 @@ import { TombolPdf } from "@/components/tombol-pdf";
 import { BagianProduksi } from "@/components/rencana-produksi";
 import { api } from "@/lib/api";
 import { ambil } from "@/lib/penyimpanan";
-import { labelSediaan, type ItemHalal, type Pasangan, type PenandaHalal, type Rekaman, type Status } from "@/lib/tipe";
+import { labelKategori, labelSediaan, type ItemHalal, type Pasangan, type PenandaHalal, type Rekaman, type Status } from "@/lib/tipe";
 import { bobotPerBatch, bobotPerSatuan, fmtBobot, infoSatuan, teksUkuran } from "@/lib/satuan";
 import { cn } from "@/lib/utils";
 
@@ -258,7 +258,7 @@ export default function HalamanHasil() {
                     <span>
                       {it.nama}
                       <span className="ml-1.5 text-xs text-muted-foreground">
-                        {it.jenis === "zat_aktif" ? "zat aktif" : it.kategori ? it.kategori.toLowerCase() : "tidak dikenal"}
+                        {it.jenis === "zat_aktif" ? "zat aktif" : it.kategori ? labelKategori(it.kategori, it.kode).toLowerCase() : "tidak dikenal"}
                       </span>
                       {it.halal_status && it.halal_status !== "risiko_rendah" && (
                         <span className="mt-0.5 block">
@@ -319,8 +319,8 @@ function Detail({ p, rek }: { p: Pasangan; rek: Rekaman }) {
   );
 
   return (
-    <aside className="sticky top-4 flex flex-[2_1_340px] flex-col overflow-hidden rounded-2xl border bg-card" aria-live="polite" aria-label="Detail pasangan">
-      <div className={cn("flex flex-col gap-1 p-5", WARNA[p.status])}>
+    <aside className="flex flex-[2_1_340px] flex-col overflow-hidden rounded-2xl border bg-card lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)]" aria-live="polite" aria-label="Detail pasangan">
+      <div className={cn("flex shrink-0 flex-col gap-1 p-5", WARNA[p.status])}>
         <span className="text-xs font-semibold tracking-wide uppercase opacity-80">Detail pasangan</span>
         <span className="text-lg leading-snug font-bold">
           {pendek(p.a)} × {pendek(p.b)}
@@ -329,7 +329,7 @@ function Detail({ p, rek }: { p: Pasangan; rek: Rekaman }) {
           {IKON[p.status]} {LABEL[p.status]}: {p.arti}
         </span>
       </div>
-      <div className="flex flex-col gap-5 p-5 text-sm leading-relaxed">
+      <div className="flex min-h-0 flex-col gap-5 overflow-y-auto overscroll-contain p-5 text-sm leading-relaxed">
         <Bagian ikon={Lightbulb} judul="Mengapa statusnya begini?">
           <p className="mb-1 text-xs text-muted-foreground">Asal hasil: {p.asal_label}</p>
           {p.alasan.map((a) => (
@@ -469,7 +469,7 @@ function KartuHalal({ h }: { h: ItemHalal }) {
     <li className="flex flex-col gap-1.5 rounded-xl border p-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-semibold">{h.nama}</span>
-        {h.kategori && <span className="text-xs text-muted-foreground">{h.kategori.toLowerCase()}</span>}
+        {h.kategori && <span className="text-xs text-muted-foreground">{labelKategori(h.kategori, h.kode).toLowerCase()}</span>}
         <LencanaHalal status={h.status} />
         {h.draf && <span className="rounded-full bg-kuning/30 px-2 py-0.5 text-xs text-[#6B4E00]">Draf, belum diverifikasi</span>}
       </div>

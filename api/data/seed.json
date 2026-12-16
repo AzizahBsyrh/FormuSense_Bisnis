@@ -609,7 +609,7 @@
    "kode": "magnesium_stearat",
    "nama": "Magnesium stearat",
    "jenis": "eksipien",
-   "kategori": "Pelicin",
+   "kategori": "Lubricant",
    "smiles": "CCCCCCCCCCCCCCCCCC(=O)[O-].CCCCCCCCCCCCCCCCCC(=O)[O-].[Mg+2]",
    "sinonim": [
     "Magnesium stearate",
@@ -623,7 +623,7 @@
    "kode": "asam_stearat",
    "nama": "Asam stearat",
    "jenis": "eksipien",
-   "kategori": "Pelicin",
+   "kategori": "Lubricant",
    "smiles": "CCCCCCCCCCCCCCCCCC(=O)O",
    "sinonim": [
     "Stearic acid"
@@ -636,7 +636,7 @@
    "kode": "talk",
    "nama": "Talk",
    "jenis": "eksipien",
-   "kategori": "Pelicin",
+   "kategori": "Glidan",
    "smiles": null,
    "sinonim": [
     "Talc",
@@ -650,7 +650,7 @@
    "kode": "natrium_stearil_fumarat",
    "nama": "Natrium stearil fumarat",
    "jenis": "eksipien",
-   "kategori": "Pelicin",
+   "kategori": "Lubricant",
    "smiles": "CCCCCCCCCCCCCCCCCCOC(=O)/C=C/C(=O)[O-].[Na+]",
    "sinonim": [
     "Sodium stearyl fumarate",
@@ -679,7 +679,7 @@
    "kode": "peg_6000",
    "nama": "PEG 6000",
    "jenis": "eksipien",
-   "kategori": "Pelicin",
+   "kategori": "Lubricant",
    "smiles": null,
    "sinonim": [
     "Polyethylene glycol 6000",
@@ -1130,9 +1130,9 @@
    "jenis": "kimia",
    "tingkat_bukti": "eksperimen_langsung",
    "hasil": "risiko",
-   "mekanisme": "Hidrolisis asetosal dengan pelicin",
+   "mekanisme": "Hidrolisis asetosal dengan lubricant",
    "dampak": "Laju hidrolisis asetosal meningkat",
-   "kondisi_uji": "Suspensi berair dengan pelicin tablet (isi detail dari artikel)",
+   "kondisi_uji": "Suspensi berair dengan lubricant tablet (isi detail dari artikel)",
    "sumber": "kornblum_1967",
    "status_tinjauan": "belum_ditinjau",
    "catatan": "Draf awal, menunggu verifikasi Naila."

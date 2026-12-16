@@ -3,7 +3,7 @@
 import { useId, useMemo, useState } from "react";
 import { LencanaHalal } from "@/components/halal";
 import { Input } from "@/components/ui/input";
-import type { BahanRingkas } from "@/lib/tipe";
+import { labelKategori, type BahanRingkas } from "@/lib/tipe";
 import { cn } from "@/lib/utils";
 
 function cocok(b: BahanRingkas, q: string) {
@@ -102,7 +102,7 @@ export function PemilihBahan({
               <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
                 {b.jenis === "eksipien" && b.halal_status && b.halal_status !== "risiko_rendah" && <LencanaHalal status={b.halal_status} ringkas />}
                 <span>
-                  {b.jenis === "zat_aktif" ? "Zat aktif" : "Eksipien"} · {b.kategori}
+                  {b.jenis === "zat_aktif" ? "Zat aktif" : "Eksipien"} · {labelKategori(b.kategori, b.kode)}
                 </span>
               </span>
             </li>

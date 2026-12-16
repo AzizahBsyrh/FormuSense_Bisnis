@@ -1,0 +1,34 @@
+{
+  "status": "draf_belum_ditinjau",
+  "catatan": "Rentang kadar lazim eksipien untuk tablet nonsteril, dalam % b/b terhadap bobot tablet. DRAF: perlu dicek Naila terhadap Handbook of Pharmaceutical Excipients (HPE) sebelum dipakai untuk cek kadar. 'saran' adalah nilai awal yang dipakai tombol 'Isi kadar lazim', bukan nilai wajib. Pengisi tidak punya saran: ia mengambil sisa agar total 100 %, dibagi menurut 'rasio'. Dipakai oleh lib/kadar-lazim.ts dan bisa dibaca fitur cek kadar eksipien nanti.",
+  "sumber": "Rowe RC, Sheskey PJ, Quinn ME (ed.). Handbook of Pharmaceutical Excipients, edisi 6. Pharmaceutical Press, 2009; bagian 'Applications in pharmaceutical formulation' tiap monografi.",
+  "bahan": {
+    "laktosa_monohidrat": { "peran": "pengisi", "rasio": 2 },
+    "mcc": { "peran": "pengisi", "rasio": 1, "min": 20, "maks": 90 },
+    "manitol": { "peran": "pengisi", "rasio": 2, "min": 10, "maks": 90 },
+    "dikalsium_fosfat": { "peran": "pengisi", "rasio": 2 },
+    "kalsium_karbonat": { "peran": "pengisi", "rasio": 2 },
+    "sukrosa": { "peran": "pengisi", "rasio": 2 },
+    "magnesium_oksida": { "peran": "pengisi", "rasio": 1 },
+    "amilum_jagung": {
+      "peran": "pengisi",
+      "rasio": 1,
+      "sebagai_penghancur": { "min": 3, "maks": 25, "saran": 10 }
+    },
+    "povidon": { "peran": "pengikat", "min": 0.5, "maks": 5, "saran": 3 },
+    "hpmc": { "peran": "pengikat", "min": 2, "maks": 5, "saran": 3 },
+    "gelatin": { "peran": "pengikat", "min": 1, "maks": 5, "saran": 2 },
+    "gom_arab": { "peran": "pengikat", "min": 1, "maks": 5, "saran": 3 },
+    "pati_pregelatinasi": { "peran": "pengikat", "min": 5, "maks": 10, "saran": 5 },
+    "natrium_amilum_glikolat": { "peran": "penghancur", "min": 2, "maks": 8, "saran": 4 },
+    "kroskarmelosa_na": { "peran": "penghancur", "min": 0.5, "maks": 5, "saran": 2 },
+    "krospovidon": { "peran": "penghancur", "min": 2, "maks": 5, "saran": 3 },
+    "magnesium_stearat": { "peran": "lubricant", "min": 0.25, "maks": 5, "saran": 0.5 },
+    "asam_stearat": { "peran": "lubricant", "min": 1, "maks": 3, "saran": 2 },
+    "talk": { "peran": "glidan", "min": 1, "maks": 10, "saran": 2 },
+    "natrium_stearil_fumarat": { "peran": "lubricant", "min": 0.5, "maks": 2, "saran": 1 },
+    "silikon_dioksida_koloidal": { "peran": "glidan", "min": 0.1, "maks": 1, "saran": 0.5 },
+    "peg_6000": { "peran": "lubricant", "min": 2, "maks": 5, "saran": 3 },
+    "natrium_lauril_sulfat": { "peran": "pembasah", "min": 1, "maks": 2, "saran": 1 }
+  }
+}

@@ -73,7 +73,9 @@ export type BahanLangkah = {
   catatan: string | null;
 };
 
-export type LangkahProduksi = { judul: string; rincian: string; bahan: BahanLangkah[]; sumber: string };
+export type AlatLangkah = { nama: string; guna: string };
+/** `alat` tidak ada pada hasil lama (sebelum fitur alat per langkah). */
+export type LangkahProduksi = { judul: string; rincian: string; bahan: BahanLangkah[]; alat?: AlatLangkah[]; sumber: string };
 export type AlatProduksi = { nama: string; fungsi: string; tahap: string };
 
 export type RencanaProduksi =
@@ -81,7 +83,7 @@ export type RencanaProduksi =
   | {
       tersedia: true;
       sifat: SifatProses;
-      saran: { metode: MetodeProduksi; label: string; alasan: string[]; perlu_data: string[] };
+      saran: { metode: MetodeProduksi; label: string; alasan: string[] };
       rencana: Record<MetodeProduksi, { label: string; langkah: LangkahProduksi[]; alat: AlatProduksi[]; peringatan: string[] }>;
       ada_jumlah: boolean;
       ada_batch: boolean;
@@ -174,4 +176,11 @@ export const BENTUK_SEDIAAN = [
 
 export function labelSediaan(nilai: string) {
   return BENTUK_SEDIAAN.find((b) => b.nilai === nilai)?.label ?? nilai;
+}
+
+/** Nama fungsi eksipien untuk ditampilkan. Nilai lama "Pelicin" (sebelum migrasi 0005) ditampilkan sebagai "Lubricant", talk sebagai "Glidan". */
+export function labelKategori(kategori: string | null | undefined, kode?: string | null): string {
+  if (!kategori) return "";
+  if (kategori.toLowerCase() !== "pelicin") return kategori;
+  return kode === "talk" ? "Glidan" : "Lubricant";
 }
