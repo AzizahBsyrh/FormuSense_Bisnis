@@ -1,4 +1,4 @@
-"""Rencana produksi tablet: saran metode, urutan masuk bahan, alat per langkah, dan daftar alat.
+"""Rencana produksi tablet: saran metode, prosedur (bahan, jumlah, wadah, dan alat di tiap langkah), dan daftar alat.
 
 Semua aturan berbasis modul praktikum dan rujukan baku, tanpa prediksi angka:
 - Modul Teori FTSO Buku 1 (Prodi Farmasi UII): §3.2 eksipien tablet, §3.3 granulasi,
@@ -138,92 +138,198 @@ def saran_metode(s: SifatProses, proporsi_za: float | None) -> dict:
     return {"metode": metode, "label": LABEL_METODE[metode], "alasan": alasan}
 
 
+def _angka(v: float) -> str:
+    """Angka gaya Indonesia: 1.234,5"""
+    s = f"{round(v, 2):,.2f}".rstrip("0").rstrip(".")
+    return s.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def _nama(n: str) -> str:
+    """Huruf awal kecil untuk dipakai di tengah kalimat, kecuali singkatan (PVP, MCC)."""
+    return n[0].lower() + n[1:] if len(n) > 1 and n[1].islower() else n
+
+
+def _sebut(x: dict, bobot, batch, bagian: float = 1.0) -> str:
+    """'amlodipin besilat 70 g': jumlah per batch bila ada, lalu per tablet, lalu % b/b."""
+    j = _jumlah(x["persen"], bobot, batch, bagian)
+    if j["g_batch"] is not None:
+        g = j["g_batch"]
+        jml = f"{_angka(g / 1000)} kg" if g >= 1000 else f"{_angka(g)} g" if g >= 1 else f"{_angka(g * 1000)} mg"
+    elif j["mg_satuan"] is not None:
+        jml = f"{_angka(j['mg_satuan'])} mg per tablet"
+    elif j["persen"] is not None:
+        jml = f"({_angka(j['persen'])}% b/b)"
+    else:
+        jml = ""
+    return f"{_nama(x['nama'])} {jml}".strip()
+
+
+def _daftar(kata: list[str]) -> str:
+    if len(kata) <= 1:
+        return "".join(kata)
+    return ", ".join(kata[:-1]) + (", dan " if len(kata) > 2 else " dan ") + kata[-1]
+
+
+def _semua_bahan(g: dict) -> list[dict]:
+    return _urut_kecil_dulu([x for k in PERAN_LABEL if k not in ("tak_dikenal", "penyalut") for x in g[k]])
+
+
+def _kalimat_timbang(g: dict, bobot, batch) -> str:
+    bahan = _semua_bahan(g)
+    if not bahan:
+        return "Timbang setiap bahan sesuai formula dengan timbangan analitik."
+    return (f"Timbang setiap bahan dengan timbangan analitik di atas kertas timbang atau cawan, ambil dengan sendok tanduk atau spatula: "
+            f"{_daftar([_sebut(x, bobot, batch) for x in bahan])}.")
+
+
+def _kalimat_geometris(daftar: list[dict], bobot, batch, tambahan: list[tuple[str, str]] | None = None) -> str:
+    """Pengenceran geometris di mortir: bahan terkecil masuk lebih dulu (Buku 1 hlm. 17).
+
+    tambahan: bahan yang masuk setelah daftar, sebagai pasangan (sebutan lengkap, nama pendek).
+    """
+    isi = [(_sebut(x, bobot, batch), _nama(x["nama"])) for x in daftar] + (tambahan or [])
+    if not isi:
+        return "Belum ada bahan yang dikenali untuk dicampur."
+    (a, na) = isi[0]
+    if len(isi) == 1:
+        t = f"Masukkan {a} ke dalam mortir dan aduk dengan stamper."
+    else:
+        (b, nb) = isi[1]
+        t = (f"Masukkan {a} ke dalam mortir, tambahkan sebagian dari {b} kira-kira sama banyak dengan {na}, lalu aduk dengan stamper sampai homogen. "
+             f"Tambahkan sisa {nb} sedikit demi sedikit, setiap kali kira-kira sebanyak campuran yang sudah ada di mortir, sambil terus diaduk.")
+        if len(isi) > 2:
+            t += f" Lanjutkan dengan cara yang sama untuk {_daftar([x for x, _ in isi[2:]])}."
+    return t + (" Kerok serbuk yang menempel di dinding mortir dan stamper dengan sudip agar ikut tercampur. "
+                "Untuk batch besar, pindahkan campuran ke cube mixer atau V-mixer dan campur sampai homogen.")
+
+
 def _rencana_kempa_langsung(g: dict, bobot, batch) -> dict:
     campur = _urut_kecil_dulu(g["zat_aktif"] + g["pengisi"] + g["pengikat"] + g["lain"] + g["pembasah"])
     langkah = [
-        {"judul": "Penghalusan dan pengayakan (pre-milling)", "rincian": "Haluskan bahan bila perlu dan ayak agar distribusi ukuran partikel seragam. Ukuran partikel menentukan sifat kompresi campuran.",
+        {"judul": "Penghalusan dan pengayakan (pre-milling)",
+         "rincian": "Gerus bahan yang menggumpal atau berbutir kasar di dalam mortir dengan stamper (untuk jumlah besar, pakai mesin penggiling), lalu ayak dengan ayakan agar ukuran partikel seragam. Ukuran partikel menentukan sifat kompresi campuran.",
          "bahan": [], "sumber": f"{B2} §6.2.3; {B1} §3.3.1"},
-        {"judul": "Penimbangan", "rincian": "Timbang setiap bahan sesuai jumlah per batch.", "bahan": [], "sumber": f"{B1} Topik 1"},
-        {"judul": "Pencampuran utama (pengenceran geometris)", "rincian": "Masukkan bahan dari jumlah terkecil, lalu tambahkan bahan berikutnya bertahap sampai homogen. Untuk zat aktif dosis kecil, campur dulu dengan sebagian pengisi dalam jumlah setara.",
+        {"judul": "Penimbangan", "rincian": _kalimat_timbang(g, bobot, batch), "bahan": [], "sumber": f"{B1} Topik 1"},
+        {"judul": "Pencampuran utama (pengenceran geometris)", "rincian": _kalimat_geometris(campur, bobot, batch),
          "bahan": [_baris(i, bobot, batch) for i in campur], "sumber": f"{B1} hlm. 17; {B2} §6.2.3"},
     ]
     if g["penghancur"]:
-        langkah.append({"judul": "Penambahan penghancur", "rincian": "Tambahkan penghancur ke campuran utama, lalu campur sampai homogen.",
+        langkah.append({"judul": "Penambahan penghancur",
+                        "rincian": f"Masukkan campuran utama ke dalam cube mixer atau V-mixer, tambahkan {_daftar([_sebut(i, bobot, batch) for i in g['penghancur']])}, lalu campur sampai homogen.",
                         "bahan": [_baris(i, bobot, batch) for i in g["penghancur"]], "sumber": f"{B2} §6.2.2"})
     if g["glidan"]:
-        langkah.append({"judul": "Penambahan glidan", "rincian": "Tambahkan glidan untuk memperbaiki aliran serbuk dari hopper ke cetakan.",
+        langkah.append({"judul": "Penambahan glidan",
+                        "rincian": f"Ayak {_daftar([_sebut(i, bobot, batch) for i in g['glidan']])} dengan ayakan halus untuk memecah gumpalan, lalu masukkan ke campuran di dalam cube mixer atau V-mixer dan campur sampai homogen. Glidan memperbaiki aliran serbuk dari hopper ke cetakan.",
                         "bahan": [_baris(i, bobot, batch) for i in g["glidan"]], "sumber": f"{B2} §6.2.2"})
-    langkah += _langkah_akhir(g, bobot, batch, "campuran serbuk")
-    return {"langkah": _pasang_alat(langkah, "kempa_langsung"), "alat": _alat("kempa_langsung")}
+    langkah += _langkah_akhir(g, bobot, batch, "campuran serbuk", uji_alir=True)
+    return {"langkah": langkah, "alat": _alat("kempa_langsung")}
 
 
 def _rencana_granulasi_basah(g: dict, bobot, batch) -> dict:
     dalam = _urut_kecil_dulu(g["zat_aktif"] + g["pengisi"] + g["lain"] + [x for x in g["pembasah"] if x["kode"] not in KODE_CAIR])
     cair = [x for x in g["pembasah"] if x["kode"] in KODE_CAIR]
     pecah = "Contoh pembagian 50:50, sesuaikan dengan formula acuan."
+    za = [x for x in dalam if x["peran"] == "zat_aktif"]
+    pembawa = [x for x in dalam if x["peran"] != "zat_aktif"]
+    hancur_dalam = [f"{_sebut(i, bobot, batch, 0.5)} (bagian dalam)" for i in g["penghancur"]]
+    awal = [_sebut(x, bobot, batch) for x in pembawa] + hancur_dalam
+    fase_dalam = ""
+    if za:
+        fase_dalam += (f"Bila dosis {_daftar([_nama(x['nama']) for x in za])} kecil, campur dulu di dalam mortir dengan sebagian pengisi dalam jumlah setara "
+                       "dan aduk dengan stamper sampai homogen (pengenceran geometris). ")
+    if awal:
+        fase_dalam += f"Masukkan {_daftar(awal)} ke dalam cube mixer, lalu campur sekitar 10 menit. "
+    if za:
+        fase_dalam += f"Tambahkan {_daftar([_sebut(x, bobot, batch) for x in za])} (atau pra-campurannya) sedikit demi sedikit ke dalam cube mixer, lalu campur lagi sekitar 10 menit."
+    if g["pengikat"] or cair:
+        pengikat = _daftar([_sebut(i, bobot, batch) for i in g["pengikat"] + cair])
+        larutan = (f"Ukur pelarut (sesuai formula acuan, misalnya air) dengan gelas ukur dan tuang ke dalam gelas beaker. Masukkan {pengikat}, "
+                   "lalu aduk dengan batang pengaduk sampai larut atau terdispersi homogen.")
+    else:
+        larutan = "Formula belum punya pengikat. Siapkan larutan pengikat sesuai formula acuan di dalam gelas beaker dan aduk dengan batang pengaduk sampai homogen."
+    larutan += " Bila memakai amilum sebagai pengikat, panaskan airnya di atas hot plate atau penangas air dan aduk sampai terbentuk massa seperti gel jernih (musilago)."
     langkah = [
-        {"judul": "Penghalusan dan penimbangan", "rincian": "Haluskan bahan yang akan digunakan, lalu timbang zat aktif dan eksipien sesuai jumlah per batch.",
+        {"judul": "Penghalusan dan penimbangan",
+         "rincian": "Gerus bahan yang menggumpal atau kasar di dalam mortir dengan stamper. " + _kalimat_timbang(g, bobot, batch),
          "bahan": [], "sumber": f"{B1} Topik 1 (hlm. 63)"},
-        {"judul": "Pencampuran fase dalam", "rincian": "Di cube mixer, masukkan bahan dari jumlah terkecil lebih dulu (pengenceran geometris). Campur penghancur bagian dalam sekitar 10 menit, lalu tambahkan zat aktif bertahap dan campur lagi sekitar 10 menit.",
+        {"judul": "Pencampuran fase dalam", "rincian": fase_dalam.strip() or "Belum ada bahan fase dalam yang dikenali.",
          "bahan": [_baris(i, bobot, batch) for i in dalam] + [_baris(i, bobot, batch, 0.5, f"Bagian intragranular. {pecah}") for i in g["penghancur"]],
          "sumber": f"{B1} Tabel 3.1 (hlm. 17), Topik 1 (hlm. 63)"},
-        {"judul": "Pembuatan larutan pengikat", "rincian": "Larutkan atau dispersikan pengikat dalam pelarut sampai homogen. Bila memakai amilum, gunakan air panas dan aduk sampai terbentuk massa seperti gel jernih (musilago).",
+        {"judul": "Pembuatan larutan pengikat", "rincian": larutan,
          "bahan": [_baris(i, bobot, batch) for i in g["pengikat"]] + [_baris(i, bobot, batch, catatan="Dilarutkan dalam cairan pengikat.") for i in cair],
          "sumber": f"{B1} §3.2, Topik 1 (hlm. 63)"},
-        {"judul": "Granulasi (pembentukan massa basah)", "rincian": "Tambahkan larutan pengikat sedikit demi sedikit sambil diaduk perlahan sampai terbentuk massa granul. Cek kelembapan massa; pengikat berlebih dapat memperlama waktu hancur, sedangkan pengikat terlalu sedikit membuat tablet rapuh.",
+        {"judul": "Granulasi (pembentukan massa basah)",
+         "rincian": "Pindahkan campuran fase dalam ke dalam mortir besar (atau mixer granulator). Tuangkan larutan pengikat sedikit demi sedikit dengan pipet atau gelas ukur sambil diaduk perlahan dengan stamper sampai terbentuk massa granul. Cek kelembapan massa; pengikat berlebih dapat memperlama waktu hancur, sedangkan pengikat terlalu sedikit membuat tablet rapuh.",
          "bahan": [], "sumber": f"{B1} §3.2 (hlm. 13), Topik 1 (hlm. 63)"},
-        {"judul": "Pengayakan basah", "rincian": "Ayak massa basah dengan ayakan mesh 12 (atau 14).", "bahan": [], "sumber": f"{B1} hlm. 17 dan 63"},
-        {"judul": "Pengeringan", "rincian": "Keringkan granul di oven pada wadah yang permukaannya luas, sekitar 50–60 °C. Modul mencantumkan 60 °C ±30 menit (hlm. 17) dan 50 °C 2 × 30 menit dengan pengayakan mesh 16 di tengah (hlm. 63). Keringkan sampai kadar lembap sesuai target.",
+        {"judul": "Pengayakan basah",
+         "rincian": "Tekan massa basah melewati ayakan mesh 12 (atau 14) sampai terbentuk granul basah, lalu tampung granul di atas nampan atau loyang.",
          "bahan": [], "sumber": f"{B1} hlm. 17 dan 63"},
-        {"judul": "Pengayakan kering dan evaluasi granul", "rincian": "Ayak granul kering dengan mesh 22/44 untuk memisahkan serbuk halus. Bila serbuk halus lebih dari 10% bobot granul, ulangi granulasi (recycle). Periksa kadar lembap, kerapatan, kompresibilitas, laju alir, dan sudut diam.",
+        {"judul": "Pengeringan",
+         "rincian": "Ratakan granul tipis di atas nampan atau loyang berpermukaan luas, lalu keringkan di dalam oven sekitar 50–60 °C. Modul mencantumkan 60 °C ±30 menit (hlm. 17) dan 50 °C 2 × 30 menit dengan pengayakan mesh 16 di tengah (hlm. 63): setelah 30 menit pertama, ayak granul setengah kering dengan ayakan mesh 16, lalu keringkan lagi. Cek kadar lembap dengan moisture balance sampai sesuai target.",
+         "bahan": [], "sumber": f"{B1} hlm. 17 dan 63"},
+        {"judul": "Pengayakan kering dan evaluasi granul",
+         "rincian": "Ayak granul kering dengan ayakan mesh 22/44 untuk memisahkan serbuk halus, lalu timbang granul dan serbuk halus dengan timbangan analitik. Bila serbuk halus lebih dari 10% bobot granul, ulangi granulasi (recycle). Periksa kadar lembap dengan moisture balance, kerapatan dan kompresibilitas (Indeks Carr, Rasio Hausner) dengan gelas ukur atau tapped density tester, serta laju alir dan sudut diam dengan corong uji alir.",
          "bahan": [], "sumber": f"{B1} Topik 1 (hlm. 64)"},
     ]
+    luar_sebut = [f"{_sebut(i, bobot, batch, 0.5)} (bagian luar)" for i in g["penghancur"]] + [_sebut(i, bobot, batch) for i in g["glidan"]]
     luar = [_baris(i, bobot, batch, 0.5, f"Bagian ekstragranular. {pecah}") for i in g["penghancur"]] + [_baris(i, bobot, batch) for i in g["glidan"]]
     if luar:
-        langkah.append({"judul": "Pencampuran fase luar", "rincian": "Hitung fase luar berdasarkan bobot granul yang diperoleh. Masukkan penghancur bagian luar dan glidan satu per satu, lalu campur sekitar 10 menit.",
+        langkah.append({"judul": "Pencampuran fase luar",
+                        "rincian": f"Timbang granul yang diperoleh dengan timbangan analitik, lalu hitung ulang fase luar berdasarkan bobot granul itu. Masukkan granul ke dalam cube mixer, tambahkan {_daftar(luar_sebut)} satu per satu, lalu campur sekitar 10 menit.",
                         "bahan": luar, "sumber": f"{B1} Tabel 3.1 (hlm. 17), Topik 1 (hlm. 64)"})
-    langkah += _langkah_akhir(g, bobot, batch, "granul")
-    return {"langkah": _pasang_alat(langkah, "granulasi_basah"), "alat": _alat("granulasi_basah")}
+    langkah += _langkah_akhir(g, bobot, batch, "granul", uji_alir=False)
+    return {"langkah": langkah, "alat": _alat("granulasi_basah")}
 
 
 def _rencana_granulasi_kering(g: dict, bobot, batch) -> dict:
     dalam = _urut_kecil_dulu(g["zat_aktif"] + g["pengisi"] + g["pengikat"] + g["lain"] + g["pembasah"])
     pecah = "Contoh pembagian 50:50, sesuaikan dengan formula acuan."
+    hancur_dalam = [(f"{_sebut(i, bobot, batch, 0.5)} (bagian dalam)", _nama(i["nama"])) for i in g["penghancur"]]
     langkah = [
-        {"judul": "Penghalusan, pengayakan, dan penimbangan", "rincian": "Haluskan dan ayak bahan, lalu timbang sesuai jumlah per batch.", "bahan": [], "sumber": f"{B1} §3.3.3"},
-        {"judul": "Pencampuran sebelum kompaksi", "rincian": "Campur bahan dari jumlah terkecil lebih dulu (pengenceran geometris), termasuk penghancur bagian dalam. Tidak memakai cairan pengikat.",
+        {"judul": "Penghalusan, pengayakan, dan penimbangan",
+         "rincian": "Gerus bahan yang menggumpal atau kasar di dalam mortir dengan stamper, lalu ayak dengan ayakan. " + _kalimat_timbang(g, bobot, batch),
+         "bahan": [], "sumber": f"{B1} §3.3.3"},
+        {"judul": "Pencampuran sebelum kompaksi",
+         "rincian": _kalimat_geometris(dalam, bobot, batch, hancur_dalam) + " Tahap ini tidak memakai cairan pengikat.",
          "bahan": [_baris(i, bobot, batch) for i in dalam] + [_baris(i, bobot, batch, 0.5, f"Bagian intragranular. {pecah}") for i in g["penghancur"]],
          "sumber": f"{B1} §3.3.3"},
-        {"judul": "Kompaksi", "rincian": "Padatkan campuran dengan roller compaction menjadi lembaran (cara yang umum), atau dengan slugging menjadi slug berdiameter sekitar 25 mm dan tebal 10–15 mm. Slugging kurang cocok untuk serbuk berkerapatan rendah karena bobot slug mudah bervariasi.",
+        {"judul": "Kompaksi",
+         "rincian": "Masukkan campuran ke hopper roller compactor dan padatkan menjadi lembaran (cara yang umum). Cara lain adalah slugging: cetak campuran dengan mesin tablet berpunch besar menjadi slug berdiameter sekitar 25 mm dan tebal 10–15 mm. Slugging kurang cocok untuk serbuk berkerapatan rendah karena bobot slug mudah bervariasi.",
          "bahan": [], "sumber": f"{B1} §3.3.3 (hlm. 18)"},
-        {"judul": "Penggilingan dan pengayakan", "rincian": "Giling lembaran atau slug, lalu ayak menjadi granul dengan ukuran yang diinginkan. Serbuk halus yang lolos dapat dikompaksi ulang.",
+        {"judul": "Penggilingan dan pengayakan",
+         "rincian": "Pecah lembaran atau slug dengan mesin penggiling (mill atau oscillating granulator), atau gerus kasar di dalam mortir dengan stamper, lalu ayak dengan ayakan sampai granul berukuran sesuai keinginan. Serbuk halus yang lolos ayakan dapat dikompaksi ulang.",
          "bahan": [], "sumber": f"{B1} §3.3.3 (hlm. 18)"},
     ]
+    luar_sebut = [f"{_sebut(i, bobot, batch, 0.5)} (bagian luar)" for i in g["penghancur"]] + [_sebut(i, bobot, batch) for i in g["glidan"]]
     luar = [_baris(i, bobot, batch, 0.5, f"Bagian ekstragranular. {pecah}") for i in g["penghancur"]] + [_baris(i, bobot, batch) for i in g["glidan"]]
     if luar:
-        langkah.append({"judul": "Pencampuran bahan ekstragranular", "rincian": "Campurkan granul dengan penghancur bagian luar dan glidan.", "bahan": luar, "sumber": f"{B1} §3.3.3 (hlm. 18)"})
-    langkah += _langkah_akhir(g, bobot, batch, "granul")
-    return {"langkah": _pasang_alat(langkah, "granulasi_kering"), "alat": _alat("granulasi_kering")}
+        langkah.append({"judul": "Pencampuran bahan ekstragranular",
+                        "rincian": f"Masukkan granul ke dalam cube mixer atau V-mixer, tambahkan {_daftar(luar_sebut)}, lalu campur sampai homogen.",
+                        "bahan": luar, "sumber": f"{B1} §3.3.3 (hlm. 18)"})
+    langkah += _langkah_akhir(g, bobot, batch, "granul", uji_alir=True)
+    return {"langkah": langkah, "alat": _alat("granulasi_kering")}
 
 
-def _langkah_akhir(g: dict, bobot, batch, massa: str) -> list[dict]:
+def _langkah_akhir(g: dict, bobot, batch, massa: str, uji_alir: bool) -> list[dict]:
     akhir = []
     if g["pelincir"]:
         akhir.append({
             "judul": "Penambahan lubricant (paling akhir)",
-            "rincian": f"Tambahkan lubricant paling akhir ke {massa}, dengan waktu campur lebih singkat dari tahap sebelumnya. Pencampuran lubricant hidrofobik seperti magnesium stearat yang terlalu lama dapat menurunkan kekerasan tablet dan memperlambat waktu hancur dan disolusi.",
+            "rincian": f"Ayak {_daftar([_sebut(i, bobot, batch) for i in g['pelincir']])} dengan ayakan halus, lalu taburkan ke {massa} di dalam cube mixer atau V-mixer. Campur sebentar saja, lebih singkat dari tahap sebelumnya. Pencampuran lubricant hidrofobik seperti magnesium stearat yang terlalu lama dapat menurunkan kekerasan tablet dan memperlambat waktu hancur dan disolusi.",
             "bahan": [_baris(i, bobot, batch) for i in g["pelincir"]],
             "sumber": f"{B1} Tabel 3.1; Handbook of Pharmaceutical Excipients (magnesium stearat)",
         })
-    akhir.append({
-        "judul": "Pencetakan tablet",
-        "rincian": "Optimasi bobot dengan mencetak satu tablet, lalu atur kekerasan (target praktikum di modul 70–120 N). Setelah sesuai, masukkan massa cetak ke hopper mesin tablet dan cetak sampai habis. Catat semua hasil pada lembar kerja.",
-        "bahan": [],
-        "sumber": f"{B1} Topik 1 (hlm. 64)",
-    })
+    cetak = ""
+    if uji_alir:
+        cetak += "Periksa dulu massa cetak: ukur kerapatan, Indeks Carr, dan Rasio Hausner dengan gelas ukur atau tapped density tester, serta laju alir dan sudut diam dengan corong uji alir. "
+    target = f"{_angka(bobot)} mg" if bobot else "bobot target"
+    cetak += (f"Pasang punch dan die pada mesin tablet single punch, masukkan sedikit massa cetak ke hopper, cetak satu tablet, lalu timbang dengan timbangan analitik dan atur bobot sampai {target}. "
+              "Periksa kekerasannya dengan hardness tester dan atur tekanan kompresi sampai sesuai (target praktikum di modul 70–120 N). "
+              "Setelah sesuai, isi hopper dengan seluruh massa cetak dan cetak sampai habis. Catat semua hasil pada lembar kerja.")
+    akhir.append({"judul": "Pencetakan tablet", "rincian": cetak, "bahan": [], "sumber": f"{B1} Topik 1 (hlm. 64)"})
     akhir.append({
         "judul": "Evaluasi tablet",
-        "rincian": "Periksa tampilan fisik, keseragaman bobot, ketebalan dan diameter, kekerasan, kerapuhan, waktu hancur, kadar, dan disolusi sesuai farmakope.",
+        "rincian": "Amati tampilan fisik tablet. Timbang tablet satu per satu dengan timbangan analitik untuk keseragaman bobot, ukur ketebalan dan diameter dengan jangka sorong atau mikrometer, kekerasan dengan hardness tester, kerapuhan dengan friability tester, dan waktu hancur dengan alat uji waktu hancur. Uji disolusi dengan alat uji disolusi, dan tetapkan kadar dengan spektrofotometer UV-Vis atau HPLC. Jumlah sampel dan syarat mengikuti farmakope.",
         "bahan": [],
         "sumber": f"{B2} §6.3",
     })
@@ -260,94 +366,6 @@ ALAT_UMUM_AKHIR = [
     ("Alat uji waktu hancur", "Mengukur waktu hancur tablet", "Evaluasi tablet"),
     ("Alat uji disolusi", "Mengukur pelepasan zat aktif", "Evaluasi tablet"),
 ]
-
-
-# Alat per langkah: saran umum, mengikuti alat yang disebut modul praktikum (cube mixer, oven, ayakan mesh 12/16/22/44,
-# mesin tablet single punch) dan alat laboratorium farmasetika yang lazim. Kunci = judul langkah; "*" berlaku untuk semua metode.
-TIMBANGAN = ("Timbangan analitik", "menimbang tiap bahan sesuai jumlah per batch")
-WADAH_TIMBANG = ("Kertas timbang atau cawan, sendok tanduk/spatula", "wadah dan alat ambil bahan saat menimbang")
-MORTIR = ("Mortir dan stamper atau mesin penggiling (mill)", "menghaluskan bahan yang menggumpal atau berukuran besar")
-AYAKAN = ("Ayakan (mesh sesuai ukuran partikel target)", "menyeragamkan ukuran partikel serbuk")
-MIXER = ("Cube mixer atau V-mixer", "mencampur serbuk sampai homogen")
-MIXER_KECIL = ("Mortir dan stamper (skala kecil) atau cube mixer/V-mixer", "pengenceran geometris, bahan masuk bertahap sampai homogen")
-AYAKAN_HALUS = ("Ayakan halus", "memecah gumpalan bahan sebelum ditambahkan agar tersebar merata")
-UJI_ALIR = ("Gelas ukur/tapped density tester dan corong uji alir", "memeriksa kerapatan, Indeks Carr, laju alir, dan sudut diam massa cetak")
-
-ALAT_LANGKAH: dict[str, dict[str, list[tuple[str, str]]]] = {
-    "*": {
-        "Penambahan penghancur": [MIXER],
-        "Penambahan glidan": [AYAKAN_HALUS, MIXER],
-        "Penambahan lubricant (paling akhir)": [AYAKAN_HALUS, ("Cube mixer atau V-mixer", "mencampur lubricant dengan waktu singkat, lebih pendek dari tahap sebelumnya")],
-        "Pencetakan tablet": [
-            ("Mesin tablet single punch (punch dan die)", "mencetak tablet; atur bobot dan tekanan kompresi"),
-            TIMBANGAN[:1] + ("menimbang tablet saat optimasi bobot",),
-            ("Hardness tester", "memeriksa kekerasan saat penyetelan (target modul 70–120 N)"),
-        ],
-        "Evaluasi tablet": [
-            ("Timbangan analitik", "keseragaman bobot"),
-            ("Jangka sorong atau mikrometer", "ketebalan dan diameter"),
-            ("Hardness tester", "kekerasan"),
-            ("Friability tester", "kerapuhan"),
-            ("Alat uji waktu hancur (disintegration tester)", "waktu hancur"),
-            ("Alat uji disolusi dan spektrofotometer UV-Vis atau HPLC", "disolusi dan penetapan kadar"),
-        ],
-    },
-    "kempa_langsung": {
-        "Penghalusan dan pengayakan (pre-milling)": [MORTIR, AYAKAN],
-        "Penimbangan": [TIMBANGAN, WADAH_TIMBANG],
-        "Pencampuran utama (pengenceran geometris)": [MIXER_KECIL, ("Spatula/sudip", "mengumpulkan serbuk yang menempel di dinding wadah")],
-        "Pencetakan tablet": [UJI_ALIR],  # ditambahkan di depan alat umum pencetakan
-    },
-    "granulasi_basah": {
-        "Penghalusan dan penimbangan": [MORTIR, TIMBANGAN, WADAH_TIMBANG],
-        "Pencampuran fase dalam": [("Cube mixer", "mencampur fase dalam, sekitar 10 menit per tahap (alat yang dipakai di modul)")],
-        "Pembuatan larutan pengikat": [
-            ("Gelas beaker dan batang pengaduk", "melarutkan atau mendispersikan pengikat"),
-            ("Gelas ukur", "mengukur volume pelarut"),
-            ("Hot plate atau penangas air", "memanaskan air untuk musilago amilum"),
-        ],
-        "Granulasi (pembentukan massa basah)": [
-            ("Mortir dan stamper besar atau mixer granulator", "mengaduk serbuk sambil larutan pengikat ditambahkan sedikit demi sedikit"),
-            ("Pipet atau gelas ukur", "menambahkan larutan pengikat secara bertahap"),
-        ],
-        "Pengayakan basah": [("Ayakan mesh 12 (atau 14)", "membentuk granul dari massa basah")],
-        "Pengeringan": [
-            ("Oven", "mengeringkan granul pada sekitar 50–60 °C"),
-            ("Nampan/loyang berpermukaan luas", "menebar granul tipis agar kering merata"),
-            ("Ayakan mesh 16", "mengayak granul setengah kering di tengah pengeringan"),
-            ("Moisture balance", "memastikan kadar lembap granul sesuai target"),
-        ],
-        "Pengayakan kering dan evaluasi granul": [
-            ("Ayakan mesh 22/44", "memisahkan granul dari serbuk halus"),
-            ("Timbangan analitik", "menimbang fraksi serbuk halus (batas 10%) dan bobot granul"),
-            ("Moisture balance", "kadar lembap granul"),
-            UJI_ALIR,
-        ],
-        "Pencampuran fase luar": [TIMBANGAN[:1] + ("menimbang fase luar sesuai bobot granul yang diperoleh",), ("Cube mixer", "mencampur granul dengan fase luar sekitar 10 menit")],
-    },
-    "granulasi_kering": {
-        "Penghalusan, pengayakan, dan penimbangan": [MORTIR, AYAKAN, TIMBANGAN, WADAH_TIMBANG],
-        "Pencampuran sebelum kompaksi": [MIXER_KECIL],
-        "Kompaksi": [
-            ("Roller compactor", "memadatkan campuran menjadi lembaran (cara yang umum)"),
-            ("Mesin tablet dengan punch besar (sekitar 25 mm)", "membuat slug bila memakai cara slugging"),
-        ],
-        "Penggilingan dan pengayakan": [
-            ("Mesin penggiling (mill/oscillating granulator) atau mortir dan stamper", "memecah lembaran atau slug"),
-            ("Ayakan (mesh sesuai ukuran granul target)", "menyeragamkan ukuran granul; serbuk halus dikompaksi ulang"),
-        ],
-        "Pencampuran bahan ekstragranular": [TIMBANGAN[:1] + ("menimbang bahan ekstragranular sesuai bobot granul",), MIXER],
-        "Pencetakan tablet": [UJI_ALIR],
-    },
-}
-
-
-def _pasang_alat(langkah: list[dict], metode: str) -> list[dict]:
-    """Tambahkan daftar alat ke setiap langkah. Alat khusus metode didahulukan, lalu alat umum."""
-    for l in langkah:
-        daftar = ALAT_LANGKAH[metode].get(l["judul"], []) + ALAT_LANGKAH["*"].get(l["judul"], [])
-        l["alat"] = [{"nama": n, "guna": g} for n, g in daftar]
-    return langkah
 
 
 def _alat(metode: str) -> list[dict]:

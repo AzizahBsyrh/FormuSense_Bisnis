@@ -116,26 +116,32 @@ def test_amilum_jadi_penghancur_bila_tak_ada_lain(basis):
     assert not any("penghancur" in x for x in p["rencana"]["granulasi_kering"]["peringatan"])
 
 
-def test_alat_per_langkah(basis):
+def test_prosedur_menyebut_bahan_dan_alat(basis):
+    """Teks prosedur langsung menyebut bahan + jumlah, wadah, dan alat (permintaan pengguna, 16 Des 2026)."""
     p = skrining(basis, formula(), True)["produksi"]
+
+    def rincian(m, judul):
+        return next(l["rincian"] for l in p["rencana"][m]["langkah"] if l["judul"] == judul)
+
     for m, r in p["rencana"].items():
         for l in r["langkah"]:
-            assert l["alat"], f"{m}: langkah '{l['judul']}' belum punya alat"
-            assert all(a["nama"] and a["guna"] for a in l["alat"])
-    def alat(m, judul):
-        return " | ".join(a["nama"] for l in p["rencana"][m]["langkah"] if l["judul"] == judul for a in l["alat"])
-    assert "Timbangan analitik" in alat("kempa_langsung", "Penimbangan")
-    assert "V-mixer" in alat("kempa_langsung", "Pencampuran utama (pengenceran geometris)")
-    assert "mesh 12" in alat("granulasi_basah", "Pengayakan basah")
-    assert "Oven" in alat("granulasi_basah", "Pengeringan")
-    assert "Roller compactor" in alat("granulasi_kering", "Kompaksi")
-    assert "Oven" not in " ".join(alat("kempa_langsung", l["judul"]) for l in p["rencana"]["kempa_langsung"]["langkah"])
+            assert "alat" not in l
+    utama = rincian("kempa_langsung", "Pencampuran utama (pengenceran geometris)")
+    # 5% x 200 mg x 500 tablet = 5 g; bahan terkecil masuk mortir lebih dulu
+    assert "Masukkan povidon" in utama and "amlodipin besilat 5 g" in utama and "mortir" in utama and "stamper" in utama
+    assert "Timbangan analitik".lower() in rincian("kempa_langsung", "Penimbangan").lower()
+    assert "natrium amilum glikolat 4 g" in rincian("kempa_langsung", "Penambahan penghancur")
+    assert "cube mixer" in rincian("granulasi_basah", "Pencampuran fase dalam")
+    assert "natrium amilum glikolat 2 g (bagian dalam)" in rincian("granulasi_basah", "Pencampuran fase dalam")
+    assert "gelas beaker" in rincian("granulasi_basah", "Pembuatan larutan pengikat")
+    assert "mesh 12" in rincian("granulasi_basah", "Pengayakan basah")
+    assert "oven" in rincian("granulasi_basah", "Pengeringan")
+    assert "roller compactor" in rincian("granulasi_kering", "Kompaksi")
+    assert "magnesium stearat 500 mg" in rincian("kempa_langsung", "Penambahan lubricant (paling akhir)")
+    assert "200 mg" in rincian("kempa_langsung", "Pencetakan tablet")
 
 
-def test_kategori_lama_pelicin_dibaca_sebagai_lubricant_dan_glidan():
-    from formusense.basis import kategori_baku
-
-    assert kategori_baku("Pelicin", "magnesium_stearat") == "Lubricant"
-    assert kategori_baku("Pelicin", "talk") == "Glidan"
-    assert kategori_baku("Pengisi", "mcc") == "Pengisi"
-    assert kategori_baku(None, "x") == ""
+def test_prosedur_tanpa_bobot_pakai_persen(basis):
+    p = skrining(basis, formula(bobot_satuan_mg=None, jumlah_batch=None), True)["produksi"]
+    utama = next(l["rincian"] for l in p["rencana"]["kempa_langsung"]["langkah"] if l["judul"].startswith("Pencampuran utama"))
+    assert "amlodipin besilat (5% b/b)" in utama

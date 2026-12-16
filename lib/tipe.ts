@@ -73,9 +73,8 @@ export type BahanLangkah = {
   catatan: string | null;
 };
 
-export type AlatLangkah = { nama: string; guna: string };
-/** `alat` tidak ada pada hasil lama (sebelum fitur alat per langkah). */
-export type LangkahProduksi = { judul: string; rincian: string; bahan: BahanLangkah[]; alat?: AlatLangkah[]; sumber: string };
+/** `rincian` menyebut bahan, jumlah, wadah, dan alat secara langsung. */
+export type LangkahProduksi = { judul: string; rincian: string; bahan: BahanLangkah[]; sumber: string };
 export type AlatProduksi = { nama: string; fungsi: string; tahap: string };
 
 export type RencanaProduksi =

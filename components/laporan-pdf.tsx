@@ -191,9 +191,6 @@ export function LaporanPdf({ rek }: { rek: Rekaman }) {
                     {b.catatan ? ` · ${b.catatan}` : ""}
                   </Text>
                 ))}
-                {l.alat && l.alat.length > 0 ? (
-                  <Text style={{ marginLeft: 12, color: "#334155" }}>Alat: {l.alat.map((a) => a.nama).join("; ")}</Text>
-                ) : null}
                 <Text style={[s.abu, { fontSize: 8 }]}>Rujukan: {l.sumber}</Text>
               </View>
             ))}
